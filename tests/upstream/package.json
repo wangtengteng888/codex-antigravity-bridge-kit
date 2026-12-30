@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@minhspark/codex-mcp-bridge": "3.2.5"
+  },
+  "name": "bridge-kit-test-fixture",
+  "private": true
+}

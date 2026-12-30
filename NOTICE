@@ -1,0 +1,20 @@
+Codex ↔ Antigravity Bridge Kit
+Independent Windows maintenance distribution, v8.0.0-rc.1
+
+Based on @minhspark/codex-mcp-bridge 3.2.5
+https://github.com/buidangminh23/codex-mcp-bridge
+Upstream commit 908740a05ba5bd68eb60591811836989a3cfbd95
+Copyright (c) 2026 Bui Dang Minh
+Distributed under the MIT license in LICENSE.
+
+Modified upstream files
+  antigravity-bridge.mjs            Online receipt observation
+  antigravity-outbound-targets.mjs  Delayed task visibility and reload handling
+  mcp-supervisor.mjs               Optional anonymous metrics and retry backoff
+
+This distribution also includes maintenance scripts, tests and documentation
+under the MIT license. The npm test fixture pins dependencies downloaded at
+test time. Those packages retain their respective licenses.
+
+Codex and Antigravity identify supported applications. This independent
+project is not endorsed by OpenAI, Google or the upstream maintainers.

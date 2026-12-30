@@ -1,0 +1,15 @@
+node_modules/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.log
+*.tmp
+*.zip
+*.bak
+.venv/
+.vscode/
+.idea/
+backups/
+receipts/
+coverage/
