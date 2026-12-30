@@ -56,6 +56,8 @@ def main():
         subprocess.run([node, '--test', *suites], cwd=ROOT, env=env, check=True)
         subprocess.run([sys.executable, '-B', HERE / 'install_test.py'],
                        cwd=ROOT, env=env, check=True)
+        subprocess.run([sys.executable, '-B', HERE / 'setup_test.py'],
+                       cwd=ROOT, env=env, check=True)
 
 
 if __name__ == '__main__':

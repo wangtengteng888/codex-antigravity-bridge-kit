@@ -1,10 +1,10 @@
 # Codex ↔ Antigravity Bridge Kit
 
-[English](README.md) · [下载 Windows 候选版](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.1) · [上游项目](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
+[中文图解与快速安装](README.md) · [English](README.en.md) · [下载 Windows 候选版](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.2) · [上游项目](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
 
-**v8.0.0-rc.1 · Windows · MIT**
+**v8.0.0-rc.2 · Windows · MIT**
 
-本工具包维护 Codex Desktop 与 Antigravity Desktop 之间的双向 MCP 桥接。适用于已经安装并注册 `@minhspark/codex-mcp-bridge@3.2.5` 的 Windows 用户。首次安装请先参考上游项目，按需授权自己的项目。工具包独立维护，与 OpenAI、Google 和上游项目没有官方隶属关系。
+本工具包维护 Codex Desktop 与 Antigravity Desktop 之间的双向 MCP 桥接。适用于已经安装并注册 `@minhspark/codex-mcp-bridge@3.2.5` 的 Windows 用户。首次安装或希望自动识别增量时，请按[首页](README.md)使用 setup.py。下文的 install.py 只管理核心模块。工具包独立维护，与 OpenAI、Google 和上游项目没有官方隶属关系。
 
 ## 解决哪些问题
 
@@ -27,6 +27,11 @@ foreach ($line in Get-Content -LiteralPath ./SHA256SUMS) {
         throw "Checksum mismatch in $file"
     }
 }
+```
+
+使用 setup.py 时，校验完成后返回[安装命令](README.md#自己运行安装器)。仅维护已有核心时再执行下列操作。
+
+```powershell
 $Install = Join-Path $env:LOCALAPPDATA 'codex-mcp-bridge'
 python -B ./install.py plan --install $Install
 if ($LASTEXITCODE) { throw 'Check the installation and file hashes' }
@@ -55,7 +60,24 @@ python -B ./install.py plan --install $Install
 
 可选的 `--diagnostics` 涉及守护进程，在同一操作的 plan、apply、check 和 rollback 中需一致使用。新增匿名计数、等待时长和重试退避要在服务下次安全启动后才会生效。此次真实桌面验收只覆盖默认核心，诊断组件只做了隔离测试。
 
+## 注册备份与恢复
+
+`setup.py apply` 有改动时会在本机应用数据目录输出独立备份路径。核心文件有变更时，用其 `modules` 子目录作为上文的 `$Backup`。首次注册另存本机配置快照，这些文件可能含敏感信息，切勿上传。若进程中断，请先查实际文件，避免重复登记。
+
+首次注册涉及多个应用，模块回退只能恢复上游模块。恢复注册前，等两端空闲，核对 `before.json`、快照摘要和期间其他改动。仅撤销本轮新增的桥接条目或恢复对应原值，保留其他变更。`null` 表示原先没有该文件。不得因此删除整个配置、会话、既有授权或撤销记录。
+
+| 快照键 | 相对用户主目录的原位置 |
+|---|---|
+| codex | `.codex/config.toml` |
+| relay | `.codex/native-relay.json` |
+| mcp | `.gemini/config/mcp_config.json` |
+| settings | `.gemini/config/config.json` |
+| sidecar | `.gemini/config/sidecars/codex-bridge/sidecar.json` |
+| policy | `.config/GptClaudeBridge/projects.json` |
+
 ## 如何判断更新已生效
+
+默认安装可在 PowerShell 中设置 `$Install = Join-Path $env:LOCALAPPDATA 'codex-mcp-bridge'`，执行 `python -B ./install.py check --install $Install`。
 
 基础 npm 版本仍显示 3.2.5。分别在 Codex 调用 `antigravity_bridge_status`、`native_relay_status`，在反重力调用 `agent_bridge_status(checkReadiness=true)`。确认重载状态为 current、发送方 verified、Codex 可用且可新建。
 
@@ -81,6 +103,6 @@ node ./runtime.mjs $Install $Project `
 
 在仓库根目录运行 `python -B ./tests/run.py`。脚本在临时目录用 `npm ci --ignore-scripts` 安装锁定依赖，重建测试用的 V7 文件并核对摘要。无需私人配置、旧备份或桌面登录。
 
-候选版通过 72 项 Node 测试和 7 组安装回退检查。在一台 Windows 电脑核验了 3 个授权项目，其中 1 个项目完成 4 项真实桌面通信。尚未在另一台实体电脑或其他系统上验证。
+候选版通过 72 项 Node 测试和 7 组安装回退检查。RC2 另在临时目录检查了锁文件安装、重复执行、上游注册计划与撤销保护，桌面注册写入使用模拟调用。RC1 核心曾在一台 Windows 电脑核验了 3 个授权项目，其中 1 个项目完成 4 项真实桌面通信。尚未在另一台实体电脑或其他系统上验证。
 
 许可和修改范围见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。提交问题时仅提供版本、系统、脱敏错误和最小复现步骤。请勿公开令牌、完整配置、私人目录、会话内容或完整请求编号。

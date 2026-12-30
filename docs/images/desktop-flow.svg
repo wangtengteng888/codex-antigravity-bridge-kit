@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="510" viewBox="0 0 1120 510" role="img" aria-labelledby="title desc"><title id="title">一次互调，两个桌面都能回看</title><desc id="desc">同一个授权项目内，两端各自使用原生桌面。上方从 Codex 发起，下方从 Antigravity 发起。</desc>
+<rect x="1" y="1" width="1118" height="508" rx="24" fill="#f5f8fc" stroke="#cbd8e8"/>
+<text x="42" y="62" font-size="32" fill="#102740" font-weight="700" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">一次互调，两个桌面都能回看</text>
+<text x="1075" y="56" font-size="17" fill="#415874" font-weight="700" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">BRIDGE KIT    /    01</text>
+<rect x="42" y="89" width="1036" height="55" rx="13" fill="#e4edf7" stroke="none"/>
+<text x="560" y="124" font-size="21" fill="#102740" font-weight="600" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">同一已授权项目   ·   保留原生审批   ·   共享项目策略</text>
+<rect x="42" y="166" width="233" height="243" rx="19" fill="#ffffff" stroke="#c7d5e6"/>
+<rect x="118" y="198" width="81" height="60" rx="11" fill="#046c5d" stroke="none"/>
+<path d="M132 213h52" stroke="#d7eeff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M137 225l10 8 -10 8m19 0h16" stroke="white" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="158" y="303" font-size="26" fill="#046c5d" font-weight="700" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">Codex</text>
+<text x="158" y="335" font-size="19" fill="#415874" font-weight="500" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">Desktop</text>
+<text x="158" y="377" font-size="18" fill="#102740" font-weight="500" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">原生对话记录</text>
+<rect x="845" y="166" width="233" height="243" rx="19" fill="#ffffff" stroke="#c7d5e6"/>
+<rect x="921" y="198" width="81" height="60" rx="11" fill="#2853b5" stroke="none"/>
+<path d="M935 213h52" stroke="#d7eeff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M941 241l20 -18 20 18m-29 -3l9 -7 9 7" stroke="white" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="961" y="303" font-size="26" fill="#2853b5" font-weight="700" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">Antigravity</text>
+<text x="961" y="335" font-size="19" fill="#415874" font-weight="500" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">Desktop</text>
+<text x="961" y="377" font-size="18" fill="#102740" font-weight="500" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">原生对话记录</text>
+<text x="560" y="196" font-size="21" fill="#046c5d" font-weight="700" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">Codex 发起</text>
+<text x="560" y="228" font-size="20" fill="#102740" font-weight="600" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">antigravity-bridge   →   codex-bridge Sidecar</text>
+<path d="M300 250H820m-12 -10l12 10l-12 10" stroke="#046c5d" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="560" y="277" font-size="17" fill="#415874" font-weight="500" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">回读原生回复  ·  native-transcript</text>
+<text x="560" y="316" font-size="21" fill="#2853b5" font-weight="700" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">反重力发起</text>
+<text x="560" y="347" font-size="20" fill="#102740" font-weight="600" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">codex-native-relay   ←   agent-bridge</text>
+<path d="M820 369H300m12 -10l-12 10l12 10" stroke="#2853b5" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="560" y="396" font-size="17" fill="#415874" font-weight="500" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">回读原生回复  ·  codex_desktop_rollout</text>
+<rect x="42" y="432" width="1036" height="53" rx="12" fill="#142e49" stroke="none"/>
+<text x="560" y="466" font-size="20" fill="#f8fbff" font-weight="500" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">独立 agy 命令行会话不计入桌面验收。两端均须核对真实工作进程。</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="574" viewBox="0 0 1120 574" role="img" aria-labelledby="title desc"><title id="title">从安装检查到四项桌面验收</title><desc id="desc">先检查环境，已有安装增量更新，全新安装需明确授权。服务就绪后，两个方向分别新建和续发。</desc>
+<rect x="1" y="1" width="1118" height="572" rx="24" fill="#f5f8fc" stroke="#cbd8e8"/>
+<text x="42" y="62" font-size="32" fill="#102740" font-weight="700" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">从安装检查到四项桌面验收</text>
+<text x="1075" y="56" font-size="17" fill="#415874" font-weight="700" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">BRIDGE KIT    /    02</text>
+<rect x="42" y="92" width="504" height="112" rx="16" fill="#dbf3ed" stroke="none"/>
+<text x="65" y="126" font-size="23" fill="#046c5d" font-weight="700" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">已有 3.2.5 或 V7 / V8</text>
+<text x="65" y="157" font-size="19" fill="#102740" font-weight="500" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">核对模块和注册入口</text>
+<text x="65" y="185" font-size="19" fill="#102740" font-weight="500" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">备份后仅更新有差异的文件</text>
+<path d="M294 205v24m-8 -8l8 8 8 -8" stroke="#046c5d" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="574" y="92" width="504" height="112" rx="16" fill="#e3ecff" stroke="none"/>
+<text x="597" y="126" font-size="23" fill="#2853b5" font-weight="700" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">全新 Windows 环境</text>
+<text x="597" y="157" font-size="19" fill="#102740" font-weight="500" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">按锁文件安装 3.2.5</text>
+<text x="597" y="185" font-size="19" fill="#102740" font-weight="500" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">明确授权后注册桌面服务</text>
+<path d="M826 205v24m-8 -8l8 8 8 -8" stroke="#2853b5" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="42" y="235" width="1036" height="64" rx="14" fill="#132e4b" stroke="none"/>
+<text x="560" y="275" font-size="21" fill="#ffffff" font-weight="600" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">继续条件    项目授权匹配   /   重载 current   /   发送方 verified   /   Codex 就绪</text>
+<rect x="42" y="317" width="1036" height="68" rx="13" fill="#ffffff" stroke="#cedbea"/>
+<text x="65" y="359" font-size="22" fill="#046c5d" font-weight="700" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">Codex   →   反重力</text>
+<rect x="370" y="331" width="48" height="40" rx="10" fill="#046c5d" stroke="none"/>
+<text x="394" y="358" font-size="19" fill="white" font-weight="700" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">01</text>
+<text x="434" y="359" font-size="21" fill="#102740" font-weight="600" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">新建对话</text>
+<rect x="732" y="331" width="48" height="40" rx="10" fill="#046c5d" stroke="none"/>
+<text x="756" y="358" font-size="19" fill="white" font-weight="700" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">02</text>
+<text x="796" y="359" font-size="21" fill="#102740" font-weight="600" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">向同一 ID 续发</text>
+<path d="M593 351H687m-12 -10l12 10l-12 10" stroke="#046c5d" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="42" y="399" width="1036" height="68" rx="13" fill="#ffffff" stroke="#cedbea"/>
+<text x="65" y="441" font-size="22" fill="#2853b5" font-weight="700" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">反重力   →   Codex</text>
+<rect x="370" y="413" width="48" height="40" rx="10" fill="#2853b5" stroke="none"/>
+<text x="394" y="440" font-size="19" fill="white" font-weight="700" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">03</text>
+<text x="434" y="441" font-size="21" fill="#102740" font-weight="600" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">新建对话</text>
+<rect x="732" y="413" width="48" height="40" rx="10" fill="#2853b5" stroke="none"/>
+<text x="756" y="440" font-size="19" fill="white" font-weight="700" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">04</text>
+<text x="796" y="441" font-size="21" fill="#102740" font-weight="600" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">向同一 ID 续发</text>
+<path d="M593 433H687m-12 -10l12 10l-12 10" stroke="#2853b5" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="42" y="488" width="1036" height="60" rx="12" fill="#fff0d8" stroke="none"/>
+<text x="560" y="525" font-size="20" fill="#79430c" font-weight="600" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">四个独立短码逐条核对。若只收到 accepted，按原 requestId 查询，切勿重发。</text>
+</svg>
