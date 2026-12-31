@@ -1,5 +1,6 @@
 """Correlate local desktop test receipts without printing private prompts or full IDs."""
 import argparse
+from datetime import datetime
 import hashlib
 import json
 import os
@@ -32,6 +33,8 @@ def receipt(home, project, req, code, op):
     r=v['result']
     source='native-transcript' if forward else 'codex_desktop_rollout'
     require(r['completed'] is True and r['source']==source, 'NOT_COMPLETED_OR_WRONG_SOURCE')
+    if 'status' in r:
+        require(r['status']=='reply_received', 'NOT_COMPLETED_OR_WRONG_SOURCE')
     text=r['reply'] if forward else '\n\n'.join(z['text'] for z in r['assistantItems'])
     require(text==code and hashlib.sha256(text.encode()).hexdigest()==r['replySha256'],'REPLY_MISMATCH')
     return v
@@ -91,27 +94,61 @@ def antigravity_time(module, result, code, project_id):
     return res.stdout.decode().strip()
 
 
+def parse_iso(value):
+    require(isinstance(value, str) and value.strip(), 'BAD_TIMESTAMP')
+    try:
+        dt = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    except ValueError:
+        raise ValueError('BAD_TIMESTAMP') from None
+    require(dt.tzinfo is not None, 'BAD_TIMESTAMP')
+    return dt
+
+
 def check(home, project, test, followup=False):
     _, desktop=match(home, project)
     module=package(Path(os.environ['LOCALAPPDATA'])/'codex-mcp-bridge')/'src/antigravity-desktop.mjs'
+    require(isinstance(test, dict), 'BAD_TEST_SPEC')
     ids,codes=test['requests'],test['codes']
-    ops=(OPS[1],OPS[3]) if followup else OPS
-    require(len(ids)==len(codes)==len(ops)==len(set(ids))==len(set(codes)), 'DUPLICATE_OR_MISSING')
-    ag=cd=sender=None
+    ops=OPS+(OPS[1],OPS[3]) if followup else OPS
+    require(isinstance(ids, list) and isinstance(codes, list)
+            and len(ids)==len(codes)==len(ops)==len(set(ids))==len(set(codes)), 'DUPLICATE_OR_MISSING')
+    ag=cd=sender=prev_ag_time=prev_cd_time=prev_ag_step=None
     for req,code,op in zip(ids,codes,ops):
-        require(re.fullmatch('[A-Za-z0-9_-]{4,32}',code),'BAD_CODE')
+        require(isinstance(code, str) and re.fullmatch('[A-Za-z0-9_-]{4,32}',code),'BAD_CODE')
         v=receipt(home,project,req,code,op)
         r=v['result']
+        require(isinstance(r, dict) and r.get('completed') is True
+                and r.get('status')=='reply_received', 'NOT_COMPLETED_OR_WRONG_STATUS')
         if op in OPS[:2]:
-            ag=ag or uid(v['conversationId'])
-            sender=sender or uid(v['sender']['id'])
-            require(ag==v['conversationId']==r['conversationId'] and sender==v['sender']['id'],'FORWARD_ID')
+            require(isinstance(v.get('sender'), dict) and v['sender'].get('provider')=='codex', 'FORWARD_SENDER')
+            conv=uid(v.get('conversationId'))
+            r_conv=uid(r.get('conversationId'))
+            snd=uid(v['sender'].get('id'))
+            ag=ag or conv
+            sender=sender or snd
+            require(ag==conv==r_conv and sender==snd and ag!=sender,'FORWARD_ID')
             when=antigravity_time(module,r,code,desktop['id'])
+            dt=parse_iso(when)
+            before_step, after_step = int(r['rootStepIndex']), int(r['replyStepIndex'])
+            require(after_step>before_step, 'FORWARD_CHRONOLOGY')
+            if prev_ag_time is not None:
+                require(dt>prev_ag_time and before_step>prev_ag_step, 'FORWARD_CHRONOLOGY')
+            prev_ag_time=dt
+            prev_ag_step=after_step
             target=ag
         else:
-            cd=cd or uid(r['threadId'])
-            require(cd==r['threadId'] and cd!=sender and v['sender']['id']==ag,'REVERSE_ID')
+            require(r.get('codexObservationDurable') is True, 'REVERSE_NOT_DURABLE')
+            require(v.get('target', 'codex')=='codex' and r.get('target')=='codex', 'REVERSE_TARGET')
+            require(isinstance(v.get('sender'), dict) and v['sender'].get('provider')=='antigravity', 'REVERSE_SENDER')
+            top_conv=uid(v.get('conversationId'))
+            thread=uid(r.get('threadId'))
+            cd=cd or thread
+            require(top_conv==thread==cd and cd!=sender and cd!=ag and uid(v['sender'].get('id'))==ag,'REVERSE_ID')
             when=codex_time(home,project,r,code,op)
+            dt=parse_iso(when)
+            if prev_cd_time is not None:
+                require(dt>prev_cd_time, 'REVERSE_CHRONOLOGY')
+            prev_cd_time=dt
             target=cd
         print('PASS',op,req[:8],target[:8],code,r['source'],'nativeCompletedAt='+when)
 

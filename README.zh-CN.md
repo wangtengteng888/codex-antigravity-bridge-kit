@@ -1,10 +1,10 @@
 # Codex ↔ Antigravity Bridge Kit
 
-> **源码更新**　[Windows 次机修订说明](LOCAL.md)涵盖共同目录、工具审批、项目策略和回执核对。下文 v8.0.0-rc.2 发布附件仍为原版，未包含这些新增检查。
+> **RC3** 已包含[双端项目预检、权限诊断和回执核验](LOCAL.md)。
 
-[中文图解与快速安装](README.md) · [English](README.en.md) · [下载 Windows 候选版](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.2) · [上游项目](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
+[中文图解与快速安装](README.md) · [English](README.en.md) · [下载 Windows 候选版](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.3) · [上游项目](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
 
-**v8.0.0-rc.2 · Windows · MIT**
+**v8.0.0-rc.3 · Windows · MIT**
 
 本工具包维护 Codex Desktop 与 Antigravity Desktop 之间的双向 MCP 桥接。适用于已经安装并注册 `@minhspark/codex-mcp-bridge@3.2.5` 的 Windows 用户。首次安装或希望自动识别增量时，请按[首页](README.md)使用 setup.py。下文的 install.py 只管理核心模块。工具包独立维护，与 OpenAI、Google 和上游项目没有官方隶属关系。
 
@@ -99,12 +99,12 @@ node ./runtime.mjs $Install $Project `
 
 退出码 2 时先检查 issues。独立命令行会话的问题列在 warnings 中。主动等待范围为 0 至 120 秒，已开始的系统查询可能另需时间。Git 的 agentEstimate 只估计反重力环境。未知宿主、无法核实的历史回执或未决请求仍可能阻断切换。
 
-真实验收在同一授权项目完成。Codex 新建反重力对话并向同 ID 续发。反重力在该对话核对就绪状态后新建独立 Codex 任务，确认该任务空闲再向同 ID 续发。用四个独立随机短码核对原生回复和磁盘回执。只计 `reply_received`、`completed=true`、来源分别为 `native-transcript` 和 `codex_desktop_rollout`、内容相符的结果。若只收到 accepted 或出现延迟，按原 requestId 查询，不重发。
+使用 [check_receipts.py](LOCAL.md#只读核验真实短码) 复核真实回执。真实验收在同一授权项目完成。Codex 新建反重力对话并向同 ID 续发。反重力在该对话核对就绪状态后新建独立 Codex 任务，确认该任务空闲再向同 ID 续发。用四个独立随机短码核对原生回复和磁盘回执。只计 `reply_received`、`completed=true`、来源分别为 `native-transcript` 和 `codex_desktop_rollout`、内容相符的结果。若只收到 accepted 或出现延迟，按原 requestId 查询，不重发。
 
 ## 复现自动化测试
 
 在仓库根目录运行 `python -B ./tests/run.py`。脚本在临时目录用 `npm ci --ignore-scripts` 安装锁定依赖，重建测试用的 V7 文件并核对摘要。无需私人配置、旧备份或桌面登录。
 
-候选版通过 72 项 Node 测试和 7 组安装回退检查。RC2 另在临时目录检查了锁文件安装、重复执行、上游注册计划与撤销保护，桌面注册写入使用模拟调用。RC1 核心曾在一台 Windows 电脑核验了 3 个授权项目，其中 1 个项目完成 4 项真实桌面通信。尚未在另一台实体电脑或其他系统上验证。
+RC3 测试覆盖 76 项 Node 测试、14 项桌面配置及回执测试、18 项 RC3 回归、7 组安装回退和隔离安装。真实桌面验证范围见[首页](README.md#验证范围)。
 
 许可和修改范围见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。提交问题时仅提供版本、系统、脱敏错误和最小复现步骤。请勿公开令牌、完整配置、私人目录、会话内容或完整请求编号。

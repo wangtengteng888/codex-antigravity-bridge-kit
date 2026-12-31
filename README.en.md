@@ -1,10 +1,10 @@
 # Codex ↔ Antigravity Bridge Kit
 
-> **Source update** — [Windows preflight and receipt checks](LOCAL.md) are available in this source tree. The published v8.0.0-rc.2 ZIP predates these changes.
+> **RC3** · [Windows preflight and receipt checks](LOCAL.md) are included in the Windows ZIP.
 
-[简体中文](README.md) · [Download the release candidate](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.2) · [Upstream](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
+[简体中文](README.md) · [Download the release candidate](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.3) · [Upstream](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
 
-**Windows · v8.0.0-rc.2 · MIT**
+**Windows · v8.0.0-rc.3 · MIT**
 
 This independent maintenance kit updates an existing **@minhspark/codex-mcp-bridge 3.2.5** installation for bidirectional communication between Codex Desktop and Antigravity Desktop. It ships replacement modules, an installer with rollback, a runtime checker and reproducible regression tests. It is unaffiliated with OpenAI, Google and the upstream project.
 
@@ -105,9 +105,9 @@ With Python 3.12, Node.js 24, npm and recent Git on PATH, run this from the repo
 python -B ./tests/run.py
 ```
 
-This downloads pinned upstream dependencies into a temporary directory using `npm ci --ignore-scripts`. It constructs and digest-checks the historical test fixture locally. It needs no desktop login, personal backup or V7 download. The release run passed 72 Node tests and seven installer scenarios. Simulated transport tests do not establish live delivery.
+This downloads pinned upstream dependencies into a temporary directory using `npm ci --ignore-scripts`. It constructs and digest-checks the historical test fixture locally. It needs no desktop login, personal backup or V7 download. The release run passed 76 Node tests, 32 Python checks, seven installer scenarios and isolated setup checks. Simulated transport tests do not establish live delivery.
 
-The new setup flow has isolated tests with simulated registration. Prior RC1 core live validation covered one Windows machine, three authorized project checks and four real desktop deliveries in one project. Another physical machine, other upstream releases and non-Windows hosts remain unverified.
+RC3 checks the current SQLite project registry first. It uses the legacy JSON file only if the database is absent. The second PC used RC2 for first installation. RC3 covered three existing project registrations and live desktop communication in one project. Fresh RC3 registration writes remain simulated.
 
 ## License and reporting issues
 

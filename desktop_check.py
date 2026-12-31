@@ -1,8 +1,10 @@
-"""Read-only Windows desktop checks for the RC2 local build."""
+"""Read-only Windows desktop checks for the RC3 release candidate."""
 import json
 from pathlib import Path
 import re
 import shutil
+import sqlite3
+from contextlib import closing
 import subprocess
 import tomllib
 import uuid
@@ -35,14 +37,34 @@ def local_path(uri):
     return Path(raw[1:])
 
 
+def codex_projects(codex):
+    # Newer clients may leave a stale JSON snapshot beside the live store.
+    db = codex/'.codex-global-state.sqlite'
+    try:
+        db.lstat()
+    except FileNotFoundError:
+        return obj(codex/'.codex-global-state.json', 'CODEX_STATE').get('local-projects', {})
+    safe(db)
+    try:
+        with closing(sqlite3.connect(db.as_uri()+'?mode=ro', uri=True, timeout=2)) as conn:
+            conn.execute('PRAGMA query_only=ON')
+            conn.execute('PRAGMA trusted_schema=OFF')
+            rows = conn.execute("SELECT value FROM settings WHERE scope=? AND key=? LIMIT 2",
+                                ('global', 'local-projects')).fetchall()
+        require(len(rows) == 1, 'CODEX_STATE_SQLITE_PROJECTS_UNAVAILABLE')
+        return json.loads(rows[0][0])
+    except (sqlite3.Error, TypeError, json.JSONDecodeError, UnicodeError):
+        raise ValueError('CODEX_STATE_SQLITE_INVALID_OR_BUSY: check the live desktop store') from None
+
+
 def match(home, project):
     safe(project, True)
     codex = home/'.codex'
-    state = obj(codex/'.codex-global-state.json', 'CODEX_STATE')
-    saved = state.get('local-projects', {})
+    saved = codex_projects(codex)
     require(isinstance(saved, dict), 'CODEX_STATE_INVALID')
     matches = []
     for item in saved.values():
+        require(isinstance(item, dict), 'CODEX_STATE_INVALID')
         roots = item.get('rootPaths', [])
         if not isinstance(roots, list):
             continue
@@ -90,42 +112,61 @@ def match(home, project):
     return found[0]
 
 
+_MISSING = object()
+
+
 def settings(global_config, project):
-    s, p = global_config.get('userSettings', {}), project.get('settings', {})
-    w = project.get('permissionGrants', {})
-    require(s.get('permissionGrantsV2Migrated') is True and w.get('v2Migrated', True) is True,
+    s = global_config.get('userSettings')
+    require(isinstance(s, dict), 'PERMISSION_SETTINGS_UNAVAILABLE')
+    raw_settings = project.get('settings')
+    local = {} if raw_settings is None else raw_settings
+    require(isinstance(local, dict), 'PERMISSION_SETTINGS_UNAVAILABLE')
+    raw_wrapper = project.get('permissionGrants')
+    w = {} if raw_wrapper is None else raw_wrapper
+    require(isinstance(w, dict) and set(w) <= {'permissionGrants', 'v2Migrated'}, 'PROJECT_GRANTS_UNSUPPORTED')
+    require(s.get('permissionGrantsV2Migrated') is True and ('v2Migrated' not in w or w['v2Migrated'] is True),
             'PERMISSION_MIGRATION_UNSUPPORTED')
-    def value(key, fallback=None):
-        return p.get(key, s.get(fallback or key))
-    preset = value('permissionPreset')
-    browser = value(BROWSER)
-    grants = [s.get('globalPermissionGrants', {}), w.get('permissionGrants', {})]
-    require(all(isinstance(g,dict) and set(g) <= {'allow','ask','deny'} and
-                all(isinstance(v,list) and all(isinstance(t,str) and t.strip() for t in v)
+
+    def own(key, fallback=None):
+        return local[key] if key in local else s.get(fallback or key, _MISSING)
+
+    def nullish(key, fallback=None):
+        v = local.get(key)
+        return s.get(fallback or key) if v is None else v
+
+    preset = own('permissionPreset')
+    browser = nullish(BROWSER)
+    grants = [s['globalPermissionGrants'] if 'globalPermissionGrants' in s else {},
+              w['permissionGrants'] if 'permissionGrants' in w else {}]
+    require(all(isinstance(g, dict) and set(g) <= {'allow', 'ask', 'deny'} and
+                all((v is None or isinstance(v, list)) and all(isinstance(t, str) and t.strip() for t in (v or []))
                     for v in g.values()) for g in grants), 'TOOL_GRANTS_UNSUPPORTED')
-    require(set(w) <= {'permissionGrants','v2Migrated'}, 'PROJECT_GRANTS_UNSUPPORTED')
-    counts = {k: sum(len(g.get(k, [])) for g in grants) for k in ('allow', 'ask', 'deny')}
-    print('project: exact desktop match | preset:', 'Turbo' if preset == PRESET+'TURBO' else 'other/default',
-          '| browser:', 'project' if BROWSER in p else 'global' if BROWSER in s else 'absent',
-          '| tool rules:', counts)
-    if preset != PRESET+'TURBO' or counts['ask'] or counts['deny']:
+    counts = {k: sum(len(g.get(k) or []) for g in grants) for k in ('allow', 'ask', 'deny')}
+    browser_src = 'project' if local.get(BROWSER) is not None else 'global' if s.get(BROWSER) is not None else 'absent'
+    print('project: exact desktop match | preset:', 'Turbo' if preset == PRESET + 'TURBO' else 'other/default',
+          '| browser:', browser_src, '| all grant rules (not MCP-specific):', counts)
+    print('Note: grant rule counts cover all rules; individual MCP tool approvals stay separate and policies remain unchanged.')
+    if preset != PRESET + 'TURBO' or counts['ask'] or counts['deny']:
         print('Native approval may be required. Existing Ask/Deny rules preserved.')
-    if (s.get('sandboxEnabledAtV2Migration') is True and w.get('v2Migrated') is True
-            and not any(k in s or k in p for k in POLICIES)):
+    if (w.get('v2Migrated') is True and s.get('sandboxEnabledAtV2Migration') is True
+            and isinstance(raw_settings, dict) and all(k not in s and k not in local for k in POLICIES)):
         return 'migrated-defaults'
-    require(browser is not None, 'BROWSER_POLICY_MISSING: set a project policy with owner consent (see LOCAL.md).')
-    require(browser in [PREFIX+x for x in ('DISABLED','ALWAYS_ASK','MODEL_DECIDES','TURBO')],
-            'BROWSER_POLICY_UNSUPPORTED')
-    require(preset is None or preset in [PRESET+x for x in ('TURBO','REQUEST_REVIEW','DEFAULT','AUTO')],
+    require(preset is _MISSING or preset in [PRESET + x for x in ('TURBO', 'REQUEST_REVIEW', 'DEFAULT', 'AUTO')],
             'PERMISSION_PRESET_UNSUPPORTED')
-    require(value('autoExecutionPolicy') in ['CASCADE_COMMANDS_AUTO_EXECUTION_'+x
-            for x in ('EAGER','OFF','AUTO','PROCEED_IN_SANDBOX')], 'EXECUTION_POLICY_UNSUPPORTED')
-    require(isinstance(value('sandboxMode','enableTerminalSandbox'), bool), 'SANDBOX_SETTING_UNSUPPORTED')
-    require(value('fileAccessPolicy','nonWorkspaceFileAccessPolicy') in
-            ['AGENT_SETTING_POLICY_'+x for x in ('ALLOW','ASK','DENY')], 'FILE_POLICY_UNSUPPORTED')
-    artifact = value('artifactReviewMode')
-    require((artifact is None and preset is not None) or artifact in
-            ['ARTIFACT_REVIEW_MODE_'+x for x in ('ALWAYS','TURBO','AUTO')], 'ARTIFACT_POLICY_UNSUPPORTED')
+    require(browser is not None, 'BROWSER_POLICY_MISSING: set a project policy with owner consent (see LOCAL.md).')
+    require(browser in [PREFIX + x for x in ('DISABLED', 'ALWAYS_ASK', 'MODEL_DECIDES', 'TURBO')],
+            'BROWSER_POLICY_UNSUPPORTED')
+    execution = nullish('autoExecutionPolicy')
+    sandbox = nullish('sandboxMode', 'enableTerminalSandbox')
+    file_access = nullish('fileAccessPolicy', 'nonWorkspaceFileAccessPolicy')
+    artifact = own('artifactReviewMode')
+    preset_controls_review = (artifact is _MISSING) and (preset is not _MISSING)
+    require(execution in ['CASCADE_COMMANDS_AUTO_EXECUTION_' + x
+            for x in ('EAGER', 'OFF', 'AUTO', 'PROCEED_IN_SANDBOX')], 'EXECUTION_POLICY_UNSUPPORTED')
+    require(isinstance(sandbox, bool), 'SANDBOX_SETTING_UNSUPPORTED')
+    require(file_access in ['AGENT_SETTING_POLICY_' + x for x in ('ALLOW', 'ASK', 'DENY')], 'FILE_POLICY_UNSUPPORTED')
+    require(preset_controls_review or artifact in
+            ['ARTIFACT_REVIEW_MODE_' + x for x in ('ALWAYS', 'TURBO', 'AUTO')], 'ARTIFACT_POLICY_UNSUPPORTED')
     return 'explicit'
 
 

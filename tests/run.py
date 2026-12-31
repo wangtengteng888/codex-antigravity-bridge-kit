@@ -53,6 +53,7 @@ def main():
                    SUPERVISOR_BASE=str(src), V7_MODULES=str(base / 'v7'))
         env.pop('TEST_BASELINE', None)
         subprocess.run([sys.executable, '-B', HERE / 'desktop_test.py'], cwd=ROOT, env=env, check=True)
+        subprocess.run([sys.executable, '-B', HERE / 'rc3_test.py'], cwd=ROOT, env=env, check=True)
         suites = sorted(HERE.glob('*.test.mjs')) + sorted(HERE.glob('*.test.cjs'))
         subprocess.run([node, '--test', *suites], cwd=ROOT, env=env, check=True)
         subprocess.run([sys.executable, '-B', HERE / 'install_test.py'],

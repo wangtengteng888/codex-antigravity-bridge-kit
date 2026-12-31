@@ -1,18 +1,18 @@
 # 第二台 Windows 电脑部署与验收
 
-> **源码更新**　[Windows 次机修订说明](../LOCAL.md)涵盖共同目录、工具审批、项目策略和回执核对。下文 v8.0.0-rc.2 发布附件仍为原版，未包含这些新增检查。
+> **RC3** 已包含[双端项目预检、权限诊断和回执核验](../LOCAL.md)。
 
 在两端已登记、指向同一目录的普通本地项目中打开 Codex Desktop。选择一个可以创建测试对话的项目，避开用户主目录、磁盘根目录和工作区集合。先登录两个桌面客户端。请把下面整个文本框交给这台电脑上的 Codex。授权只适用于该项目和本次部署。已有策略不包含该项目时，先选一个已授权项目。
 
 ```text
-请在当前 Windows 项目部署并验收 Codex ↔ Antigravity Bridge Kit v8.0.0-rc.2。你负责执行，Antigravity Desktop 负责原生反向验收和独立复核。按以下范围自主完成，已有授权不重复询问。
+请在当前 Windows 项目部署并验收 Codex ↔ Antigravity Bridge Kit v8.0.0-rc.3。你负责执行，Antigravity Desktop 负责原生反向验收和独立复核。按以下范围自主完成，已有授权不重复询问。
 
-1. 仅从 https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.2 获取附件 codex-antigravity-bridge-kit-v8.0.0-rc.2-windows.zip。对照发布正文和可用的 GitHub 资产摘要验证 SHA-256，有冲突就停止。解压到不参与同步的独立新目录，按 README.zh-CN.md 校验 SHA256SUMS，确认无额外可执行文件。不要用其他包、旧备份或单独补丁部署。
+1. 仅从 https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.3 获取附件 codex-antigravity-bridge-kit-v8.0.0-rc.3-windows.zip。对照发布正文和可用的 GitHub 资产摘要验证 SHA-256，有冲突就停止。解压到不参与同步的独立新目录，按 README.zh-CN.md 校验 SHA256SUMS，确认无额外可执行文件。先读 LOCAL.md。不要用其他包、旧备份或单独补丁部署。
 2. 先记录当前项目绝对路径。只读检查两端桌面登录、项目唯一匹配及原生信任，排除 Sidecar 内部项目、同名目录、链接和嵌套 Git 子目录。首次 Git 授权要求只有一个工作树。检查 Python 3.12、Node 24、npm、Git、Codex CLI、已有安装、两端实际注册、策略路径、授权/拒绝/撤销、活动请求与待审批。逐个静态核对已有授权项目。只对当前项目做实际通信。不得导出凭据、会话库、完整配置或其他项目内容。
-3. 从解压根目录执行 python -B ./setup.py plan --project "<当前项目绝对路径>"。允许在缺少组件时用锁文件在临时目录执行 npm ci --ignore-scripts 预检。确认计划符合授权且服务空闲后允许按用户级安装或增量更新，先备份再写入。已注册用 python -B ./setup.py apply --project "<当前项目绝对路径>"。没有差异就跳过写入。两端全未注册时可追加 --register，允许注册原生桥接、启用 Relay 桌面任务和建立其专用执行线程。仅在真正首次安装、确认无既有策略与拒绝/撤销记录时才可同时加 --allow-project，仅授权当前项目。已有策略必须复用，不增加范围。保留已有规则、工具审批、沙箱和浏览器策略，不开全权限或全盘授权，不编辑会话库。
+3. 从解压根目录执行 python -B ./setup.py plan --project "<当前项目绝对路径>"。允许在缺少组件时用锁文件在临时目录执行 npm ci --ignore-scripts 预检。若出现 CLI_VERSION_DIFFERENCE，以预检实际选择的原生 CLI 为准。SQLite 设置异常时停止，不回退到过期 JSON。确认计划符合授权且服务空闲后允许按用户级安装或增量更新，先备份再写入。已注册用 python -B ./setup.py apply --project "<当前项目绝对路径>"。没有差异就跳过写入。两端全未注册时可追加 --register，允许注册原生桥接、启用 Relay 桌面任务和建立其专用执行线程。仅在真正首次安装、确认无既有策略与拒绝/撤销记录时才可同时加 --allow-project，仅授权当前项目。已有策略必须复用，不增加范围。保留已有规则、工具审批、沙箱和浏览器策略，不开全权限或全盘授权，不编辑会话库。
 4. 按 README.zh-CN.md 运行 install.py check 和 runtime.mjs，核验文件、桌面进程、实际加载版本、项目身份和两端共用策略。核对 antigravity_bridge_status、native_relay_status，优先等待空闲热重载。不强退、不打断任务、不抢前台、不模拟输入、不用剪贴板。若注册中断，保留本次备份，对照 before.json 和 README.zh-CN.md 的恢复说明查明已写入项，不要覆盖已有配置。若新注册未在当前会话加载，保留进度，只说明待加载项及最小恢复动作。
 5. 双端使用原生桌面 MCP。生成四个不同的随机短码，每项只要求目标回复对应短码。Codex 新建专用反重力对话，核实标题、项目、ID 和空闲状态后向同一 ID 续发。再用该对话下达独立复核指令，让反重力调用 agent_bridge_status(checkReadiness=true)，确认 sender.status=verified、readiness.codex.available 和 canCreate 均为 true，再核对目标清单，新建独立 Codex 桌面对话，核实该目标空闲后向同一 ID 续发。严禁回投正在等待的发起线程。控制指令的回复不计反向实收。
-6. 每项保存独立 requestId。accepted、列表暂缺或回执延迟时只查原请求，结果不明不重投。逐条核对原生问答和落盘回执，须 reply_received、completed=true、实收文本等于对应短码，正向来源 native-transcript，反向 codex_desktop_rollout。不得用 CLI、计划短码或历史记录替代实收。保留原生测试对话供复查。
+6. 每项保存独立 requestId。accepted、列表暂缺或回执延迟时只查原请求，结果不明不重投。逐条核对原生问答和落盘回执，须 reply_received、completed=true、实收文本等于对应短码，正向来源 native-transcript，反向 codex_desktop_rollout。不得用 CLI、计划短码或历史记录替代实收。按 LOCAL.md 用 check_receipts.py 复核四项原生完成记录。测试清单仅存本机私有目录。默认只测四项，只有另行追加两次续发时才用原四项加两条新记录执行 --followup。保留原生测试对话供复查。
 7. 若 sender 未验证，分别检查项目与全局 browserJsExecutionPolicy 的存在性、值、实际分支及版本。核对工具 Allow/Ask/Deny，区分发送方校验和工具审批。不要自行补权限。故障时先完成独立检查，能联系反重力则共同核对，集中一次说明阻塞点、所需最小决定、影响和回退方法。遇到未决请求保留原编号供续查，不无限等待。
 8. 输出脱敏报告，列出系统与两端版本、附件摘要、安装前后差异、授权项目数量、运行版本、双方结论、四项各自的实收短码/来源/回执/同 ID 证据、人工审批次数（未知写未核实）、备份位置和遗留问题。分开写磁盘安装、桌面已加载与真实通信。不要上传配置、日志或测试记录。
 ```
