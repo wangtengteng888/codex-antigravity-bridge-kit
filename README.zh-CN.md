@@ -1,5 +1,7 @@
 # Codex ↔ Antigravity Bridge Kit
 
+> **源码更新**　[Windows 次机修订说明](LOCAL.md)涵盖共同目录、工具审批、项目策略和回执核对。下文 v8.0.0-rc.2 发布附件仍为原版，未包含这些新增检查。
+
 [中文图解与快速安装](README.md) · [English](README.en.md) · [下载 Windows 候选版](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.2) · [上游项目](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
 
 **v8.0.0-rc.2 · Windows · MIT**

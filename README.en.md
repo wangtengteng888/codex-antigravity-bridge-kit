@@ -1,5 +1,7 @@
 # Codex ↔ Antigravity Bridge Kit
 
+> **Source update** — [Windows preflight and receipt checks](LOCAL.md) are available in this source tree. The published v8.0.0-rc.2 ZIP predates these changes.
+
 [简体中文](README.md) · [Download the release candidate](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.2) · [Upstream](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
 
 **Windows · v8.0.0-rc.2 · MIT**
