@@ -11,6 +11,7 @@ import sys
 import tempfile
 import tomllib
 import uuid
+from desktop_check import preflight
 from install import HERE, read, require, safe, write_new
 
 
@@ -242,6 +243,7 @@ def main():
         else:
             authorized(policy, source, project)
             print('Project is authorized')
+        project_file = preflight(home, project, package(source)/'src')
         if state == 'unregistered':
             registration_plan(source, files)
         if args.action == 'plan':
@@ -249,6 +251,8 @@ def main():
         if state == 'registered' and not plan['changed']:
             print('Already current on disk. Check live desktop readiness separately.')
             return
+        require(preflight(home, project, package(source)/'src') == project_file,
+                'Desktop project changed during planning')
         backup = private_backup(local)
         print('Backup:', backup, flush=True)
         if state == 'unregistered':
@@ -266,7 +270,8 @@ def main():
                   file=sys.stderr)
             raise
     authorized(files['policy'], root, project)
-    print('Core and saved registration verified. Check live desktop readiness separately.')
+    print('Core and registration verified. Run runtime.mjs --wait-sec=30, then check native status.')
+    print('If NOT_RUNNING persists, let both desktops finish work and reopen normally. Do not re-register.')
 
 
 if __name__ == '__main__':
