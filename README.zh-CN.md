@@ -79,7 +79,7 @@ python -B ./install.py plan --install $Install
 | sidecar | `.gemini/config/sidecars/codex-bridge/sidecar.json` |
 | policy | `.config/GptClaudeBridge/projects.json` |
 
-Microsoft Store 版 Python 可能重定向备份和恢复记录目录。RC5 会在发生重定向时列出实际位置。撤销时仍使用原始路径，详见[查找备份](docs/recovery.md#microsoft-store-版-python-的路径重定向)。
+Windows 可能重定向备份和恢复记录目录。常规 Python 和 Microsoft Store 版 Python 都可能遇到这种情况。请用实际位置查找文件，在原启动环境中用原始路径撤销。详见[查找备份](docs/recovery.md#windows-备份路径重定向)。
 
 ## 如何判断更新已生效
 

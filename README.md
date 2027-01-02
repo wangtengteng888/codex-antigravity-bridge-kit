@@ -1,6 +1,6 @@
 # Codex ↔ Antigravity Bridge Kit
 
-> **RC5** 改进 Microsoft Store 版 Python 的[备份路径提示](docs/recovery.md)，修复隔离测试在工作目录留下缓存的问题。保留[双端预检和原生回执核验](LOCAL.md)。
+> **RC5** 增加了 [Windows 备份路径提示](docs/recovery.md#windows-备份路径重定向)，修复隔离测试在工作目录留下缓存的问题。保留[双端预检和原生回执核验](LOCAL.md)。
 
 **让 Codex 和反重力在同一个 Windows 项目里互相开对话、追问和核对回复。**
 
@@ -43,9 +43,18 @@ if ($LASTEXITCODE) { throw 'Review the reported issue before applying' }
 
 ## 验证范围
 
-**v8.0.0-rc.5 是 Windows 候选版。** 自动化验证覆盖 61 项 Python 测试、77 项 Node.js 测试、7 组安装回退检查和隔离安装。真实注册写入在隔离测试中模拟。
+**v8.0.0-rc.5 是 Windows 候选版。** 两台电脑都通过了双向新建和同 ID 续发，分别使用 RC5 和 RC4。两个版本的默认通信模块逐字节相同，备份路径提示和隔离测试环境有变化。
 
-RC4 的次机增量升级已验证，6 个已有项目通过静态检查，其中 1 个项目的双向新建和同 ID 续发均核对了原生问答及磁盘回执。RC5 沿用这两个通信模块，仍需在目标电脑按实际环境验收。
+| 环境 | RC5 部署与诊断 | 原生桌面通信 |
+|---|---|---|
+| 电脑 A · Windows 11，常规 Python 3.12.10，Node.js 24.19.0 | 复用原有核心，4 个授权项目静态通过。核对了签名运行时及已有恢复记录 | RC5 在 1 个项目完成 4 项实收。两端同 ID 续发，人工审批 0 次 |
+| 电脑 B · Windows 11，Microsoft Store Python 3.12.10，Node.js 24.16.0 | 既有 RC4 安装通过 RC5 只读预检、核心检查和注册诊断 | RC4 增量升级时有 6 个项目静态通过，1 个项目完成 4 项实收。未记录 RC5 重新投递 |
+
+两台电脑分别通过 61 项 Python 测试、77 项 Node.js 测试、7 组安装回退检查及隔离安装检查。RC5 全新注册写入仅做了隔离模拟。两台电脑的授权数按各自机器统计。
+
+电脑 A 用 [check_receipts.py](LOCAL.md#只读核验真实短码) 核对了四个独立请求、短码、目标、回复摘要和原生完成顺序。正向来源为 `native-transcript`，反向来源为 `codex_desktop_rollout`。两次反向回复都已持久化。验收清单和回执仅保留在本机。
+
+电脑 B 的结果来自 [RC5 发布记录](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.5)、[修复 PR #2](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/pull/2) 和[该版验收摘要](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/blob/v8.0.0-rc.5/README.md#验证范围)。本次未读取电脑 B 的原始回执。
 
 历史验收中，第二台实体机曾用 RC2 完成首次安装并提供[现场修复记录](docs/windows-second-pc-fixes.md)。RC3 在已有安装上核对了 3 个授权项目，在其中 1 个完成 4 项双向桌面验收，并各追加 1 条同目标续发。RC3 的全新注册写入仅做了隔离模拟。
 

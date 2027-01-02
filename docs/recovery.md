@@ -17,11 +17,19 @@ python -B ./setup.py remember --project "$Project"
 
 客户端升级导致路径或文件摘要变化时，先核对原账号、两个服务的命令和实际可用性。在两个入口仍健康时，显式执行 `python -B ./setup.py refresh --project "$Project"` 更新本机记录，保留上次记录。账号不匹配时拒绝刷新。
 
-### Microsoft Store 版 Python 的路径重定向
+### Windows 备份路径重定向
 
-Windows 有时会把本地应用数据重定向到 Python 的应用目录。RC5 保留 `Backup:` 或 `Recovery directory:` 后的原始路径。重定向时还会显示 `Physical location (for inspection only)`，可在资源管理器中打开这个实际目录检查文件。
+在 Codex 桌面运行命令时，即使使用常规安装的 Python，Windows 也可能把本地应用数据放入 Codex 的应用缓存。Microsoft Store 版 Python 也可能遇到路径重定向。先看命令输出，再决定去哪里查找文件。
 
-执行撤销时使用原来的 Python 安装，将 `Backup:` 行的原始路径传给 `--backup`。回退核心模块时，在原始备份路径后追加 `modules`。实际目录解析失败时，先用同一个 Python 核实文件位置。不要分享这些路径或目录内容。已发布的 RC4 原始 ZIP 尚未包含这项提示。
+| RC5 输出 | 用途 |
+|---|---|
+| `Backup:` | 本次备份的原始路径。撤销注册或 Relay 修复时用 `--backup`，恢复[浏览器策略](../LOCAL.md#处理-browser_policy_missing)时用 `--restore`。回退 `setup.py` 更新的核心模块时，使用本次备份下的 `modules` 子目录。 |
+| `Recovery directory:` | 保存当前用户恢复记录的目录。它与单次操作的备份分开存放。 |
+| `Physical location (for inspection only):` | 解析出的实际位置与原路径不同时才显示。可在资源管理器中打开，核对文件是否存在。 |
+
+撤销时使用原来的 Windows 用户、启动环境和 Python 安装，保留命令中的原始路径。若提示 `Physical location unavailable`，先在原环境中确认文件位置。不要移动备份或把私人目录贴到公开问题中。
+
+在[电脑 A 的验收](../README.md#验证范围)中，两个历史备份目录、恢复记录目录和本轮私有测试目录都发生了重定向。每个目录各抽查一个文件，原路径和实际路径都指向同一文件。本次未在真实配置上执行撤销。
 
 ### 加密目录中的恢复记录
 

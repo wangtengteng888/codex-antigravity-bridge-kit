@@ -16,9 +16,9 @@ For the default Windows profile, sign into both desktop clients and open the sam
 
 For entirely absent registrations, add `--register` to enable desktop tasks and allow the upstream installer to bootstrap its executor. Only on a first installation with no policy or prior revocations, add `--allow-project` as well to authorize just that project. When the core is missing, both plan and apply stage it temporarily via the pinned npm lock with lifecycle scripts disabled. Select a single worktree root for an initial Git grant. Keep the printed local backup private. Module rollback uses its `modules` subfolder. Registration snapshots and `before.json` require separate manual review to restore only affected settings. Never overwrite later edits. A missing snapshot means the file did not exist before registration. See below for core-only maintenance.
 
-### Find a backup created with Microsoft Store Python
+### Find a redirected Windows backup
 
-RC5 uses the same default core as RC4. Keep the extracted RC5 tools and skip writes when the registered installation reports `changed=[]`. Setup and repair commands keep the original `Backup:` line. If Windows redirects local app data, they also print the physical directory for inspection in File Explorer. Keep the first path for undo commands and use the same Python installation. For a core rollback, append `modules` to that first path. Keep both locations private. The original RC4 archive predates these messages.
+RC5 uses the same default core as RC4. Keep the extracted RC5 tools and skip writes when the registered installation reports `changed=[]`. Windows can redirect local data for Microsoft Store Python and for a regular Python installation launched from Codex Desktop. Setup and repair commands keep the original `Backup:` line. The `Recovery directory:` line identifies the local registration records. If Windows redirects local app data, they also print the physical directory for inspection in File Explorer. For undo, use the original backup path in the same desktop environment with the same Python installation. For a core update made by `setup.py`, append `modules` to the original backup path when rolling back. Keep both locations private. The original RC4 archive predates these messages.
 
 ## What changes
 
@@ -111,7 +111,7 @@ python -B ./tests/run.py
 
 This downloads pinned upstream dependencies into a temporary directory using `npm ci --ignore-scripts`. It constructs and digest-checks the historical test fixture locally. It needs no desktop login, personal backup or V7 download. The release run passed 77 Node tests, 61 Python checks, seven installer scenarios and isolated setup checks. Simulated transport tests do not establish live delivery.
 
-An RC4 upgrade on a second Windows PC passed static checks for six authorized projects and all four live desktop checks in one of them. These results describe RC4. Run the RC5 acceptance steps on the target PC. The kit checks the current SQLite project registry first. It uses the legacy JSON file only if the database is absent. The second PC used RC2 for first installation. RC3 covered three existing project registrations and live desktop communication in one project. Fresh RC3 registration writes remain simulated.
+The [two-PC verification summary](README.md#验证范围) distinguishes live delivery from isolated tests. PC A reused the existing core, passed RC5 preflight on four authorized projects and verified four native deliveries in one project. PC B passed RC5 read-only checks on an existing installation. Its four live deliveries and six project checks were recorded under RC4. RC4 and RC5 ship identical default bridge modules. Fresh RC5 registration writes were simulated.
 
 ## License and reporting issues
 
