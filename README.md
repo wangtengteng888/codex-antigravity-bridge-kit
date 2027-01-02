@@ -1,20 +1,20 @@
 # Codex ↔ Antigravity Bridge Kit
 
-> **RC5** 增加了 [Windows 备份路径提示](docs/recovery.md#windows-备份路径重定向)，修复隔离测试在工作目录留下缓存的问题。保留[双端预检和原生回执核验](LOCAL.md)。
+> **v8.0.0** 增加了 [Windows 备份路径提示](docs/recovery.md#windows-备份路径重定向)，修复隔离测试在工作目录留下缓存的问题。保留[双端预检和原生回执核验](LOCAL.md)。
 
 **让 Codex 和反重力在同一个 Windows 项目里互相开对话、追问和核对回复。**
 
-[下载 Windows 候选版](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.5) · [复制部署提示词](docs/second-pc.md) · [安装、检查与回退](README.zh-CN.md) · [English](README.en.md)
+[下载 Windows 正式版](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0) · [修复与提交记录](CHANGELOG.md) · [复制部署提示词](docs/second-pc.md) · [安装、检查与回退](README.zh-CN.md) · [English](README.en.md)
 
 比如，让 Codex 修复一个问题，再请 Antigravity 独立审查修改。你可以在原对话里继续追问“这个边界情况有测试吗？”。反重力也能在 Codex 桌面新建独立任务，再向同一任务续发。两端都保留原生对话，方便回看谁提出了什么问题、谁实际回复了什么。
 
 ![双向桌面通信示意图。上方为 Codex 到反重力，下方为反重力到 Codex，标明对应桥接服务和回复来源。](docs/images/desktop-flow.svg)
 
-## 在另一台电脑试用
+## 在另一台电脑部署
 
 1. 在 Windows 上登录 Codex Desktop 和 Antigravity Desktop，在两端打开并信任同一个本地项目。准备 Python 3.12、Node.js 24、npm、Git 和 Codex CLI。
 2. 在这个项目的 Codex 桌面对话中粘贴[完整部署与验收提示词](docs/second-pc.md)。首次授权只限该项目。已有安装保留原来的授权、拒绝和撤销记录。
-3. 从 RC4 升级时，保留解压后的 RC5 工具目录。两版默认核心相同，已注册且计划为 `changed=[]` 时跳过写入，使用 RC5 的脚本继续诊断和验收。
+3. 从 RC4 或 RC5 升级时，保留正式版解压目录。若已注册且计划为 `changed=[]`，跳过写入，用正式版脚本继续诊断和验收。
 4. 查看四条实际回复。若只看到 `accepted`，应继续查询原请求。进程仍在运行旧代码时，先等空闲重载。
 
 ![部署检查流程。先区分新装和更新，再检查桌面加载，最后核对两个方向各自的新建和同一 ID 续发。](docs/images/deployment.svg)
@@ -43,7 +43,7 @@ if ($LASTEXITCODE) { throw 'Review the reported issue before applying' }
 
 ## 验证范围
 
-**v8.0.0-rc.5 是 Windows 候选版。** 两台电脑都通过了双向新建和同 ID 续发，分别使用 RC5 和 RC4。两个版本的默认通信模块逐字节相同，备份路径提示和隔离测试环境有变化。
+**v8.0.0 沿用 RC5 的全部程序、依赖锁和测试。** 正式版附件通过隔离回归。以下实机结果分别来自 RC5 和 RC4，两版默认通信模块与正式版逐字节相同。
 
 | 环境 | RC5 部署与诊断 | 原生桌面通信 |
 |---|---|---|

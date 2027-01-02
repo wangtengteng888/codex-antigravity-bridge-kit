@@ -1,6 +1,6 @@
 # Windows 双端预检和验收
 
-请使用 v8.0.0-rc.5 的 Windows ZIP 附件并先核验压缩包和 SHA256SUMS。RC5 沿用 RC4 的默认核心与 3.2.5 依赖锁，更新备份提示和测试环境。使用本版解压目录中的工具执行下列检查。项目改名、切换 API 或 Relay 失效时参见[恢复指南](docs/recovery.md)。参见[次机修复记录](docs/windows-second-pc-fixes.md)。
+请使用 v8.0.0 的 Windows ZIP 附件并先核验压缩包和 SHA256SUMS。正式版沿用 RC5 的工具、默认核心与 3.2.5 依赖锁。使用本版解压目录中的工具执行下列检查。项目改名、切换 API 或 Relay 失效时参见[恢复指南](docs/recovery.md)。参见[次机修复记录](docs/windows-second-pc-fixes.md)。
 
 ## 安装前先核对桌面项目
 

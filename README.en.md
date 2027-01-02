@@ -1,10 +1,10 @@
 # Codex ↔ Antigravity Bridge Kit
 
-> **RC5** reports redirected backup paths and prevents stray Windows cache files during isolated tests. It includes [Codex registration and relay recovery](docs/recovery.md) and [Windows preflight and receipt checks](LOCAL.md).
+> **v8.0.0** reports redirected backup paths and prevents stray Windows cache files during isolated tests. It includes [Codex registration and relay recovery](docs/recovery.md) and [Windows preflight and receipt checks](LOCAL.md).
 
-[简体中文](README.md) · [Download the release candidate](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.5) · [Upstream](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
+[简体中文](README.md) · [Download the Windows release](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0) · [Changelog (中文)](CHANGELOG.md) · [Upstream](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
 
-**Windows · v8.0.0-rc.5 · MIT**
+**Windows · v8.0.0 · MIT**
 
 This independent maintenance kit updates an existing **@minhspark/codex-mcp-bridge 3.2.5** installation for bidirectional communication between Codex Desktop and Antigravity Desktop. It ships replacement modules, an installer with rollback, a runtime checker and reproducible regression tests. It is unaffiliated with OpenAI, Google and the upstream project.
 
@@ -18,7 +18,7 @@ For entirely absent registrations, add `--register` to enable desktop tasks and 
 
 ### Find a redirected Windows backup
 
-RC5 uses the same default core as RC4. Keep the extracted RC5 tools and skip writes when the registered installation reports `changed=[]`. Windows can redirect local data for Microsoft Store Python and for a regular Python installation launched from Codex Desktop. Setup and repair commands keep the original `Backup:` line. The `Recovery directory:` line identifies the local registration records. If Windows redirects local app data, they also print the physical directory for inspection in File Explorer. For undo, use the original backup path in the same desktop environment with the same Python installation. For a core update made by `setup.py`, append `modules` to the original backup path when rolling back. Keep both locations private. The original RC4 archive predates these messages.
+The default core matches RC4 and RC5. Keep the extracted v8.0.0 tools and skip writes when the registered installation reports `changed=[]`. Windows can redirect local data for Microsoft Store Python and for a regular Python installation launched from Codex Desktop. Setup and repair commands keep the original `Backup:` line. The `Recovery directory:` line identifies the local registration records. If Windows redirects local app data, they also print the physical directory for inspection in File Explorer. For undo, use the original backup path in the same desktop environment with the same Python installation. For a core update made by `setup.py`, append `modules` to the original backup path when rolling back. Keep both locations private. The original RC4 archive predates these messages.
 
 ## What changes
 
@@ -99,7 +99,7 @@ if ($LASTEXITCODE) { throw 'Inspect the installed files and backup before procee
 python -B ./install.py plan --install $Install
 ```
 
-The optional `--diagnostics` flag also updates the supervisor to report anonymous in-flight counts, age and retry backoff. Use the flag consistently with plan, apply, check and rollback for that operation. It takes effect on the next safe service start. The release candidate's live acceptance covered the default core only. Diagnostics were tested in isolation.
+The optional `--diagnostics` flag also updates the supervisor to report anonymous in-flight counts, age and retry backoff. Use the flag consistently with plan, apply, check and rollback for that operation. It takes effect on the next safe service start. Live acceptance on RC4 and RC5 covered the default core only. Diagnostics were tested in isolation.
 
 ## Reproduce the tests
 
@@ -111,7 +111,7 @@ python -B ./tests/run.py
 
 This downloads pinned upstream dependencies into a temporary directory using `npm ci --ignore-scripts`. It constructs and digest-checks the historical test fixture locally. It needs no desktop login, personal backup or V7 download. The release run passed 77 Node tests, 61 Python checks, seven installer scenarios and isolated setup checks. Simulated transport tests do not establish live delivery.
 
-The [two-PC verification summary](README.md#验证范围) distinguishes live delivery from isolated tests. PC A reused the existing core, passed RC5 preflight on four authorized projects and verified four native deliveries in one project. PC B passed RC5 read-only checks on an existing installation. Its four live deliveries and six project checks were recorded under RC4. RC4 and RC5 ship identical default bridge modules. Fresh RC5 registration writes were simulated.
+The [two-PC verification summary](README.md#验证范围) distinguishes live delivery from isolated tests. PC A reused the existing core, passed RC5 preflight on four authorized projects and verified four native deliveries in one project. PC B passed RC5 read-only checks on an existing installation. Its four live deliveries and six project checks were recorded under RC4. The default bridge modules match v8.0.0 byte for byte. The v8.0.0 archive was tested in isolation. Fresh registration writes were simulated.
 
 ## License and reporting issues
 

@@ -1,6 +1,6 @@
 # 恢复 Codex 的两项桌面桥接注册
 
-本指南适用于含 `recovery.py` 和 `repair_codex.py` 的 Windows RC5 候选包。已发布的 RC3 不含这两个文件。请在校验过文件清单的解压目录中打开 PowerShell。命令可独立运行，即使 Codex 已经找不到互调 MCP，也能检查磁盘登记。工具不会监控后台或定时写配置。
+本指南适用于含 `recovery.py` 和 `repair_codex.py` 的 Windows v8.0.0 正式包。已发布的 RC3 不含这两个文件。请在校验过文件清单的解压目录中打开 PowerShell。命令可独立运行，即使 Codex 已经找不到互调 MCP，也能检查磁盘登记。工具不会监控后台或定时写配置。
 
 ## 在切换前登记一次
 
@@ -21,7 +21,7 @@ python -B ./setup.py remember --project "$Project"
 
 在 Codex 桌面运行命令时，即使使用常规安装的 Python，Windows 也可能把本地应用数据放入 Codex 的应用缓存。Microsoft Store 版 Python 也可能遇到路径重定向。先看命令输出，再决定去哪里查找文件。
 
-| RC5 输出 | 用途 |
+| 命令输出 | 用途 |
 |---|---|
 | `Backup:` | 本次备份的原始路径。撤销注册或 Relay 修复时用 `--backup`，恢复[浏览器策略](../LOCAL.md#处理-browser_policy_missing)时用 `--restore`。回退 `setup.py` 更新的核心模块时，使用本次备份下的 `modules` 子目录。 |
 | `Recovery directory:` | 保存当前用户恢复记录的目录。它与单次操作的备份分开存放。 |
@@ -83,7 +83,7 @@ python -B ./setup.py undo-repair --backup "$Backup" --project "$Project"
 
 ## 桌面升级后 Relay 无法启动
 
-RC5 需要同时包含 `relay_runtime.py` 和新版核心。先在已授权的当前目录运行常规 `plan`、`apply` 更新核心，再执行 `diagnose`。出现 `RELAY_RUNTIME_MISSING` 时，在 Codex 桌面环境执行以下检查。
+请确认本版包含 `relay_runtime.py` 和新版核心。先在已授权的当前目录运行常规 `plan`、`apply` 更新核心，再执行 `diagnose`。出现 `RELAY_RUNTIME_MISSING` 时，在 Codex 桌面环境执行以下检查。
 
 ```powershell
 python -B ./setup.py plan --repair-runtime --project "$Project"

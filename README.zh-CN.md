@@ -1,10 +1,10 @@
 # Codex ↔ Antigravity Bridge Kit
 
-> **RC5** 包含[双端预检和回执核验](LOCAL.md)及[注册与运行时恢复](docs/recovery.md)。
+> **v8.0.0** 包含[双端预检和回执核验](LOCAL.md)及[注册与运行时恢复](docs/recovery.md)。
 
-[中文图解与快速安装](README.md) · [English](README.en.md) · [下载 Windows 候选版](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.5) · [上游项目](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
+[中文图解与快速安装](README.md) · [English](README.en.md) · [下载 Windows 正式版](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0) · [上游项目](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
 
-**v8.0.0-rc.5 · Windows · MIT**
+**v8.0.0 · Windows · MIT**
 
 本工具包维护 Codex Desktop 与 Antigravity Desktop 之间的双向 MCP 桥接。适用于已经安装并注册 `@minhspark/codex-mcp-bridge@3.2.5` 的 Windows 用户。首次安装或希望自动识别增量时，请按[首页](README.md)使用 setup.py。下文的 install.py 只管理核心模块。工具包独立维护，与 OpenAI、Google 和上游项目没有官方隶属关系。
 
@@ -41,7 +41,7 @@ python -B ./install.py plan --install $Install
 if ($LASTEXITCODE) { throw 'Check the installation and file hashes' }
 ```
 
-RC5 与 RC4 的默认核心相同。已安装 RC4 时请用本次解压目录中的新版工具进行检查和恢复。安装器支持已知的上游 3.2.5、V7 和 V8 核心文件组合。遇到未知修改或混装请保留原件，查清差异。若计划中没有变更，跳过 apply，保留上次的备份。
+正式版与 RC4、RC5 的默认核心相同。已安装任一版本时请用本次解压目录中的新版工具进行检查和恢复。安装器支持已知的上游 3.2.5、V7 和 V8 核心文件组合。遇到未知修改或混装请保留原件，查清差异。若计划中没有变更，跳过 apply，保留上次的备份。
 
 确认没有在途任务或待审批请求后，使用独立、私有且不参与网盘同步的新备份路径，记下输出的路径。
 
@@ -109,6 +109,6 @@ node ./runtime.mjs $Install $Project `
 
 在仓库根目录运行 `python -B ./tests/run.py`。脚本在临时目录用 `npm ci --ignore-scripts` 安装锁定依赖，重建测试用的 V7 文件并核对摘要。无需私人配置、旧备份或桌面登录。
 
-RC5 测试覆盖 77 项 Node 测试和 61 项 Python 测试，另有 7 组安装回退检查和隔离安装检查。真实桌面验证范围见[首页](README.md#验证范围)。
+正式版测试覆盖 77 项 Node 测试和 61 项 Python 测试，另有 7 组安装回退检查和隔离安装检查。真实桌面验证范围见[首页](README.md#验证范围)。
 
 许可和修改范围见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。提交问题时仅提供版本、系统、脱敏错误和最小复现步骤。请勿公开令牌、完整配置、私人目录、会话内容或完整请求编号。
