@@ -1,4 +1,4 @@
-"""Offline V8 RC1 installation, Windows Python 3.9+. Only accepts known file pairs."""
+"""Offline V8 installation, Windows Python 3.9+. Only accepts known file pairs."""
 import argparse,hashlib,json,os,stat,sys,tempfile
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
@@ -12,17 +12,20 @@ BASE = {
     SUPERVISOR: '2be5c3f805deb7ea77a752f0b7d8f10165f8bdb5355ad3a293fd5615a9599638',
 }
 V7_TARGET = '9c37b8b008a2bebb047dd246fa7b237ead492adbd6a1f341b6591fd3ffbd2e80'
+PRE_RENAME_BRIDGE = '2610116c5d000ae246bcb45d33748965576db717cf0a298be1dcc3c115281bd8'
 BUILD = {
-    BRIDGE: '2610116c5d000ae246bcb45d33748965576db717cf0a298be1dcc3c115281bd8',
+    BRIDGE: '1741add9e8a6231f15f48d71ef5a890a7120a842827b3c3bf8de662d2b8f82bf',
     TARGET: '7de05ad01d47303adad3352d9a44e974c8782b3ede33693f3f6a450358ec13d3',
     SUPERVISOR: '09af3d1e263381026c60c8f18086cd4d75d1902f4ca4bafeb561fec1afafc844',
 }
 
 def version(digests):
     if digests == {k:BASE[k] for k in digests}: return '3.2.5'
-    if digests[BRIDGE] != BUILD[BRIDGE]: return None
-    if digests[TARGET] == V7_TARGET and digests.get(SUPERVISOR,BASE[SUPERVISOR]) == BASE[SUPERVISOR]: return 'v7-mcp07'
+    if digests[BRIDGE] not in (PRE_RENAME_BRIDGE,BUILD[BRIDGE]): return None
+    if digests[BRIDGE]==PRE_RENAME_BRIDGE and digests[TARGET] == V7_TARGET and digests.get(SUPERVISOR,BASE[SUPERVISOR]) == BASE[SUPERVISOR]: return 'v7-mcp07'
     if digests[TARGET] == BUILD[TARGET]:
+        if digests[BRIDGE]==PRE_RENAME_BRIDGE:
+            return 'v8-pre-rename' if digests.get(SUPERVISOR,BASE[SUPERVISOR]) in (BASE[SUPERVISOR],BUILD[SUPERVISOR]) else None
         if SUPERVISOR not in digests: return 'v8-core'
         if digests[SUPERVISOR] == BUILD[SUPERVISOR]: return 'v8-diagnostics'
         if digests[SUPERVISOR] == BASE[SUPERVISOR]: return 'v8-core'

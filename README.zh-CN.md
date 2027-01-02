@@ -1,15 +1,17 @@
 # Codex ↔ Antigravity Bridge Kit
 
-> **RC3** 已包含[双端项目预检、权限诊断和回执核验](LOCAL.md)。
+> **RC4** 包含[双端预检和回执核验](LOCAL.md)及[注册与运行时恢复](docs/recovery.md)。
 
-[中文图解与快速安装](README.md) · [English](README.en.md) · [下载 Windows 候选版](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.3) · [上游项目](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
+[中文图解与快速安装](README.md) · [English](README.en.md) · [下载 Windows 候选版](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.4) · [上游项目](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
 
-**v8.0.0-rc.3 · Windows · MIT**
+**v8.0.0-rc.4 · Windows · MIT**
 
 本工具包维护 Codex Desktop 与 Antigravity Desktop 之间的双向 MCP 桥接。适用于已经安装并注册 `@minhspark/codex-mcp-bridge@3.2.5` 的 Windows 用户。首次安装或希望自动识别增量时，请按[首页](README.md)使用 setup.py。下文的 install.py 只管理核心模块。工具包独立维护，与 OpenAI、Google 和上游项目没有官方隶属关系。
 
 ## 解决哪些问题
 
+- 项目改名或移动后，已明确归属的旧对话若与当前登记目录不符，桥接返回 `PROJECT_PATH_CHANGED`。请从正确目录继续，保留旧对话记录。
+- 切换 API 后丢失注册、桌面升级后 Relay 无法启动时，按[故障诊断](docs/recovery.md)核对同账号基线和签名运行时。
 - 删除旧项目后，历史回执可能阻塞热重载。仅在原目录确实消失、请求和身份信息匹配、原生回复已完成且落盘时，跳过对应内存观察记录。保留磁盘回执和已有权限。
 - 新建的 Codex 任务暂时未在列表中出现时，继续按原请求查询，防止重复创建。
 - 正向在线查询以接收端已记录的回复为准，避免提前报告成功。
@@ -105,6 +107,6 @@ node ./runtime.mjs $Install $Project `
 
 在仓库根目录运行 `python -B ./tests/run.py`。脚本在临时目录用 `npm ci --ignore-scripts` 安装锁定依赖，重建测试用的 V7 文件并核对摘要。无需私人配置、旧备份或桌面登录。
 
-RC3 测试覆盖 76 项 Node 测试、14 项桌面配置及回执测试、18 项 RC3 回归、7 组安装回退和隔离安装。真实桌面验证范围见[首页](README.md#验证范围)。
+RC4 测试覆盖 77 项 Node 测试和 55 项 Python 测试，另有 7 组安装回退检查和隔离安装检查。真实桌面验证范围见[首页](README.md#验证范围)。
 
 许可和修改范围见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。提交问题时仅提供版本、系统、脱敏错误和最小复现步骤。请勿公开令牌、完整配置、私人目录、会话内容或完整请求编号。

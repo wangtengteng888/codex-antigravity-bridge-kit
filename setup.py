@@ -73,9 +73,11 @@ def config_files(home):
             'settings': ag / 'config.json', 'policy': home / '.config/GptClaudeBridge/projects.json'}
 
 
-def inspect(files, root):
+def inspect(files, root, *, codex_bytes=None):
     def config(key):
         path = files[key]
+        if key == 'codex' and codex_bytes is not None:
+            return tomllib.loads(codex_bytes.decode('utf-8-sig'))
         if not path.exists():
             return {}
         text = read(path).decode('utf-8-sig')
@@ -89,7 +91,7 @@ def inspect(files, root):
     side = config('settings').get('sidecars', {}).get('codex-bridge')
     if not any(e is not None for e in entries) and side is None and not files['relay'].exists():
         return 'unregistered'
-    require(all(entries) and side and side.get('enabled') is True, 'Partial or disabled registration. Preserve it and inspect before continuing.')
+    require(all(entries) and side and side.get('enabled') is True, 'Partial or disabled registration. Preserve it and run setup.py diagnose --project <path>.')
     src = package(root) / 'src'
     roles = ['antigravity-bridge', 'native-relay-companion','antigravity-outbound-bridge','antigravity-sidecar']
     for i, (entry, role) in enumerate(zip(entries, roles)):
@@ -106,14 +108,50 @@ def inspect(files, root):
     return 'registered'
 
 
-def private_backup(root):
-    safe(root, True)
-    backup = root / ('bridge-backup-' + uuid.uuid4().hex)
-    backup.mkdir()
+def owner_only(path):
+    """Set and verify a protected, single-user DACL before storing local recovery data."""
+    import ctypes as ct
+    from ctypes import wintypes as w
     system = Path(os.environ['SystemRoot']) / 'System32'
     sid = subprocess.check_output([system/'whoami.exe', '/user', '/fo', 'csv', '/nh']).strip().split(b',')[-1].strip(b'"').decode('ascii')
-    require(sid.startswith('S-1-'), 'Cannot determine backup owner')
-    command([system/'icacls.exe', backup, '/inheritance:r', '/grant:r', '*'+sid+':(OI)(CI)F'])
+    require(sid.startswith('S-1-') and all(c in 'S-0123456789' for c in sid), 'Cannot determine backup owner')
+    flags = 'OICI' if path.is_dir() else ''
+    spec = f'D:P(A;{flags};FA;;;{sid})'
+    adv = ct.windll.advapi32
+    free = ct.windll.kernel32.LocalFree
+    free.argtypes, free.restype = [ct.c_void_p],ct.c_void_p
+    ptr = ct.c_void_p
+    dacl, sd, actual = ptr(),ptr(),ptr()
+    conv = adv.ConvertStringSecurityDescriptorToSecurityDescriptorW
+    conv.argtypes = [w.LPCWSTR,w.DWORD,ct.POINTER(ptr),ptr]
+    adv.GetSecurityDescriptorDacl.argtypes = [ptr,ct.POINTER(w.BOOL),ct.POINTER(ptr),ct.POINTER(w.BOOL)]
+    adv.SetNamedSecurityInfoW.argtypes = [w.LPCWSTR,ct.c_int,w.DWORD]+[ptr]*4
+    adv.GetNamedSecurityInfoW.argtypes = [w.LPCWSTR,ct.c_int,w.DWORD]+[ptr]*5
+    present,defaulted = w.BOOL(),w.BOOL()
+    require(conv(spec,1,ct.byref(sd),None),'PRIVATE_ACL_INIT_FAILED')
+    try:
+        require(adv.GetSecurityDescriptorDacl(sd,ct.byref(present),ct.byref(dacl),ct.byref(defaulted))
+                and present.value and dacl.value,'PRIVATE_ACL_INVALID')
+        require(adv.SetNamedSecurityInfoW(str(path),1,0x80000004,None,None,dacl,None)==0,'PRIVATE_ACL_SET_FAILED')
+        observed = ptr()
+        require(adv.GetNamedSecurityInfoW(str(path),1,4,None,None,ct.byref(observed),None,ct.byref(actual))==0
+                and observed.value,'PRIVATE_ACL_READ_FAILED')
+        def acl_bytes(p):
+            return ct.string_at(p,int.from_bytes(ct.string_at(p,4)[2:4],'little'))
+        require(acl_bytes(dacl)==acl_bytes(observed),'PRIVATE_ACL_MISMATCH')
+    finally:
+        free(sd)
+        if actual.value:
+            free(actual)
+
+
+def private_backup(root, *, name=None):
+    safe(root, True)
+    backup = root / (name or 'bridge-backup-' + uuid.uuid4().hex)
+    require(backup.parent == root, 'Invalid backup name')
+    backup.mkdir()
+    safe(backup, True)
+    owner_only(backup)
     return backup
 
 
@@ -203,11 +241,19 @@ def project_path(project, home):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('action', choices=['plan','apply'])
+    cli.add_argument('action', choices=['plan','apply','diagnose','remember','refresh','block-repair','undo-repair','undo-runtime'])
     cli.add_argument('--project', type=Path, required=True)
     cli.add_argument('--register', action='store_true', help='Permit registration of previously absent desktop services')
     cli.add_argument('--allow-project', action='store_true', help='Create the first grant for this exact project only')
+    cli.add_argument('--repair-codex', action='store_true', help='Repair only the two missing Codex entries')
+    cli.add_argument('--repair-runtime', action='store_true', help='Retarget a missing Codex Desktop relay Node only')
+    cli.add_argument('--backup', type=Path, help='Private backup from the repair to undo')
+    cli.add_argument('--confirm-idle', action='store_true', help='Confirm no work/approvals remain behind historical accepted receipts')
     args = cli.parse_args()
+    require(not args.repair_runtime or (not args.repair_codex and args.action in ('plan','apply')),
+            'Use --repair-runtime alone with plan or apply')
+    require(not args.confirm_idle or args.action in ('undo-repair','undo-runtime') or ((args.repair_codex or args.repair_runtime) and args.action=='apply'),
+            'Only recovery writes accept --confirm-idle')
     require(sys.platform == 'win32', 'Windows required')
     verify()
     home = Path.home()
@@ -219,6 +265,12 @@ def main():
     require(Path(os.getenv('CODEX_BRIDGE_PROJECT_POLICY',files['policy'])) == files['policy'], 'Custom project policy detected')
     require(not any(os.getenv(k) for k in ('CODEX_NATIVE_RELAY_NAME','CODEX_BRIDGE_HARDENED','CODEX_BRIDGE_ALLOWED_ROOTS')),
             'Custom bridge settings detected. Preserve them and inspect the installation.')
+    require((args.backup is not None) == (args.action in ('undo-repair','undo-runtime')), 'Only undo operations need --backup')
+    if args.repair_codex or args.repair_runtime or args.action not in ('plan','apply'):
+        require(not (args.allow_project or args.register), 'Registration and recovery cannot be combined')
+        require(not args.repair_codex or args.action in ('plan','apply'), 'Use --repair-codex with plan or apply')
+        from recovery import run
+        return run(args, files, root, project, sys.modules[__name__])
     state = inspect(files, root)
     fresh = not root.exists()
     print('installation:', 'absent' if fresh else 'present', 'registration:', state,
@@ -246,6 +298,14 @@ def main():
         project_file = preflight(home, project, package(source)/'src')
         if state == 'unregistered':
             registration_plan(source, files)
+        else:
+            from relay_runtime import managed
+            config = tomllib.loads(read(files['codex']).decode('utf-8-sig'))
+            cmd = Path(config['mcp_servers']['codex-native-relay'].get('command',''))
+            if managed(cmd,local) and not cmd.is_file():
+                notice = 'RELAY_RUNTIME_MISSING: after core upgrade run plan --repair-runtime'
+                require(plan['changed'],notice)
+                print(notice)
         if args.action == 'plan':
             return
         if state == 'registered' and not plan['changed']:

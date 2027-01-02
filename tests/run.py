@@ -17,7 +17,15 @@ EXPECTED_V7 = '9c37b8b008a2bebb047dd246fa7b237ead492adbd6a1f341b6591fd3ffbd2e80'
 def v7_fixture(src, destination):
     """Rebuild the two historical observation changes from the shipped code."""
     destination.mkdir()
-    shutil.copyfile(ROOT / 'antigravity-bridge.mjs', destination / 'antigravity-bridge.mjs')
+    previous = (ROOT / 'antigravity-bridge.mjs').read_bytes().replace(b'import os from "node:os";\n', b'')
+    previous = previous[:previous.index(b'// Project membership')] + previous[previous.index(b'async function identifySender'):]
+    previous = (previous[:previous.index(b'    if (context.status !== "verified") {')] +
+                b'    if (context.status !== "verified") throw new Error(context.reason ?? "Unverified Codex sender");\n' +
+                previous[previous.index(b'    const current = readCodexAccountContext();'):])
+    previous = previous.replace(b'    if (process.platform === "win32") await checkProjectBinding(context);\n',b'')
+    if hashlib.sha256(previous).hexdigest()!='2610116c5d000ae246bcb45d33748965576db717cf0a298be1dcc3c115281bd8':
+        raise ValueError('Unexpected historical bridge fixture')
+    (destination / 'antigravity-bridge.mjs').write_bytes(previous)
     original = (src / TARGET).read_bytes()
     current = (ROOT / TARGET).read_bytes()
     for begin, end in [(b'  async function codexRecipient(', b'  function claudeRecipient('),
@@ -54,6 +62,7 @@ def main():
         env.pop('TEST_BASELINE', None)
         subprocess.run([sys.executable, '-B', HERE / 'desktop_test.py'], cwd=ROOT, env=env, check=True)
         subprocess.run([sys.executable, '-B', HERE / 'rc3_test.py'], cwd=ROOT, env=env, check=True)
+        subprocess.run([sys.executable, '-B', HERE / 'recovery_test.py'], cwd=ROOT, env=env, check=True)
         suites = sorted(HERE.glob('*.test.mjs')) + sorted(HERE.glob('*.test.cjs'))
         subprocess.run([node, '--test', *suites], cwd=ROOT, env=env, check=True)
         subprocess.run([sys.executable, '-B', HERE / 'install_test.py'],

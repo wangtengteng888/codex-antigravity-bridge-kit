@@ -1,10 +1,10 @@
 # Codex ↔ Antigravity Bridge Kit
 
-> **RC3** 已包含[双端项目预检、权限诊断和回执核验](LOCAL.md)。
+> **RC4** 增加了项目改名检测、[Codex 注册与 Relay 启动路径修复](docs/recovery.md)，保留[双端预检和原生回执核验](LOCAL.md)。
 
 **让 Codex 和反重力在同一个 Windows 项目里互相开对话、追问和核对回复。**
 
-[下载 Windows 候选版](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.3) · [复制部署提示词](docs/second-pc.md) · [安装、检查与回退](README.zh-CN.md) · [English](README.en.md)
+[下载 Windows 候选版](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.4) · [复制部署提示词](docs/second-pc.md) · [安装、检查与回退](README.zh-CN.md) · [English](README.en.md)
 
 比如，让 Codex 修复一个问题，再请 Antigravity 独立审查修改。你可以在原对话里继续追问“这个边界情况有测试吗？”。反重力也能在 Codex 桌面新建独立任务，再向同一任务续发。两端都保留原生对话，方便回看谁提出了什么问题、谁实际回复了什么。
 
@@ -42,8 +42,8 @@ if ($LASTEXITCODE) { throw 'Review the reported issue before applying' }
 
 ## 验证范围
 
-**v8.0.0-rc.3 是 Windows 候选版。** RC3 沿用原有的 V8 核心。新预检同时支持 Codex 的 SQLite 和旧 JSON 项目登记。两种格式并存时以 SQLite 为准。
+**v8.0.0-rc.4 是 Windows 候选版。** 本轮在一台已有安装的 Windows 电脑更新核心并修复失效的 Relay 启动路径，保留了 4 项授权。在一个项目中，两端新建和同 ID 续发均收到独立短码，已核对原生记录与磁盘回执。RC4 的次机实测仍待完成。
 
-第二台实体机曾用 RC2 完成首次安装并提供[现场修复记录](docs/windows-second-pc-fixes.md)。RC3 在已有安装上核对了 3 个授权项目，在其中 1 个完成 4 项双向桌面验收，并各追加 1 条同目标续发。RC3 的全新注册写入仅做了隔离模拟。
+历史验收中，第二台实体机曾用 RC2 完成首次安装并提供[现场修复记录](docs/windows-second-pc-fixes.md)。RC3 在已有安装上核对了 3 个授权项目，在其中 1 个完成 4 项双向桌面验收，并各追加 1 条同目标续发。RC3 的全新注册写入仅做了隔离模拟。
 
 基于 [@minhspark/codex-mcp-bridge 3.2.5](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95) 独立维护，与 OpenAI、Google 和上游项目均无官方隶属关系。见 [MIT 许可证](LICENSE) 和 [修改说明](NOTICE)。反馈问题时请隐去凭据、私人路径、完整会话 ID 和配置。

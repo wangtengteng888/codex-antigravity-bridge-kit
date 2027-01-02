@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -61,6 +62,61 @@ const reload = createReloadControl({
   },
 });
 
+// Project membership can veto a stale turn. Never use it to grant or redirect.
+async function checkProjectBinding(context, home = process.env.CODEX_HOME || path.join(os.homedir(), ".codex")) {
+  const file = path.join(home, ".codex-global-state.sqlite");
+  let db, roots;
+  try {
+    let state;
+    if (fs.statSync(file, { throwIfNoEntry: false })) {
+      const { DatabaseSync } = await import("node:sqlite");
+      db = new DatabaseSync(file, { readOnly: true, timeout: 1200 });
+      db.exec("PRAGMA trusted_schema=OFF; PRAGMA query_only=ON");
+      const rows = db.prepare("SELECT key,value FROM settings WHERE scope='global' AND key IN ('local-projects','thread-project-assignments')").all();
+      if (new Set(rows.map(row => row.key)).size !== rows.length) throw new Error();
+      state = Object.fromEntries(rows.map(row => [row.key, JSON.parse(row.value)]));
+    } else {
+      const snapshot = path.join(home, ".codex-global-state.json");
+      if (!fs.statSync(snapshot, { throwIfNoEntry: false })) return;
+      state = JSON.parse(fs.readFileSync(snapshot, "utf8").replace(/^\uFEFF/, ""));
+    }
+    const assigned = state["thread-project-assignments"]?.[context.threadId];
+    if (!assigned || assigned.projectKind !== "local") return;
+    const project = state["local-projects"]?.[assigned.projectId];
+    roots = project?.rootPaths;
+    if (!assigned.projectId || project?.id !== assigned.projectId || !Array.isArray(roots)) throw new Error();
+    roots = roots.filter(root => typeof root === "string" && /^[a-z]:[\\/]/i.test(root));
+    if (!roots.length) throw new Error();
+  } catch {
+    throw preflightFailure("PROJECT_BINDING_UNAVAILABLE", "Could not verify Codex Desktop local project membership. Check the project and retry.");
+  } finally {
+    db?.close();
+  }
+  let cwd = context.cwd;
+  if (!cwd) {
+    // An absent directory fails realpath before verification. Use historical
+    // metadata for a diagnostic only. The caller still rejects the sender.
+    let history;
+    try {
+      const files = fs.readdirSync(home).filter(name => /^state_\d+\.sqlite$/.test(name));
+      if (files.length !== 1) return;
+      const { DatabaseSync } = await import("node:sqlite");
+      history = new DatabaseSync(path.join(home, files[0]), { readOnly: true, timeout: 1200 });
+      history.exec("PRAGMA trusted_schema=OFF; PRAGMA query_only=ON");
+      cwd = history.prepare("SELECT cwd FROM threads WHERE id=?").get(context.threadId)?.cwd;
+      if (typeof cwd !== "string") return;
+      if (cwd.startsWith("\\\\?\\")) cwd = cwd.slice(4);
+      if (!/^[a-z]:[\\/]/i.test(cwd) || !directoryMissing(cwd)) return;
+    } catch { return; }
+    finally { history?.close(); }
+  }
+  if (roots.some(root => !path.relative(root, cwd))) return;
+  for (const root of roots) {
+    try { captureCheckoutScope(cwd, root); return; } catch {}
+  }
+  throw preflightFailure("PROJECT_PATH_CHANGED", "This turn is outside its assigned desktop project. Check for a rename or move and start a turn in the registered directory. Do not authorize the old path.");
+}
+
 async function identifySender(extra) {
   if (caller === "codex") {
     const account = readCodexAccountContext();
@@ -70,10 +126,16 @@ async function identifySender(extra) {
       assertAccountIdentity(accounts);
       return { thread: result?.thread, latestTurnId: result?.turns?.[0]?.id ?? null };
     } });
-    if (context.status !== "verified") throw new Error(context.reason ?? "Unverified Codex sender");
+    if (context.status !== "verified") {
+      if (process.platform === "win32" && context.threadId && context.reason?.includes("(ENOENT)")) {
+        await checkProjectBinding(context);
+      }
+      throw new Error(context.reason ?? "Unverified Codex sender");
+    }
     const current = readCodexAccountContext();
     if (account.status !== "verified" || current.status !== "verified" || !/^[a-f0-9]{64}$/.test(account.fingerprint ?? "")) throw new Error("The calling Codex account is not verified");
     if (current.fingerprint !== account.fingerprint) throw new Error("The calling Codex account changed during sender verification");
+    if (process.platform === "win32") await checkProjectBinding(context);
     return { provider: "codex", id: context.threadId, cwd: context.cwd, accountFingerprint: account.fingerprint };
   }
   if (caller === "claude") {

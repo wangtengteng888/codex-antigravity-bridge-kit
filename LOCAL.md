@@ -1,6 +1,6 @@
 # Windows 双端预检和验收
 
-请使用 v8.0.0-rc.3 的 Windows ZIP 附件并先核验压缩包和 SHA256SUMS。默认桥接核心和上游 3.2.5 依赖锁保持原样。参见[次机修复记录](docs/windows-second-pc-fixes.md)。
+请使用 v8.0.0-rc.4 的 Windows ZIP 附件并先核验压缩包和 SHA256SUMS。RC4 更新正向桥接模块，保留上游 3.2.5 依赖锁。项目改名、切换 API 或 Relay 失效时参见[恢复指南](docs/recovery.md)。参见[次机修复记录](docs/windows-second-pc-fixes.md)。
 
 ## 安装前先核对桌面项目
 

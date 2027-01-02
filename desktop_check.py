@@ -1,4 +1,4 @@
-"""Read-only Windows desktop checks for the RC3 release candidate."""
+"""Read-only Windows desktop checks for the V8 release candidates."""
 import json
 from pathlib import Path
 import re
