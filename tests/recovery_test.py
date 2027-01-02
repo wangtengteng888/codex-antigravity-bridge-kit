@@ -11,6 +11,8 @@ import unittest
 import uuid
 from unittest.mock import patch
 
+from windows_env import isolated_env
+
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import recovery
 import shutil
@@ -18,6 +20,37 @@ from recovery import guard as full_guard
 UPSTREAM = os.environ.get('UPSTREAM_SRC')
 import repair_codex as rc
 import setup
+
+
+class LocationReport(unittest.TestCase):
+    def capture(self, path):
+        out = StringIO()
+        with redirect_stdout(out):
+            setup.report_location('Backup', path)
+        return out.getvalue().splitlines()
+
+    def test_regular_path_keeps_original_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp).resolve(strict=True)
+            self.assertEqual(self.capture(path), [f'Backup: {path}'])
+
+    def test_redirected_backup_does_not_replace_undo_path(self):
+        logical = Path('Local')/'bridge-backup-test'
+        physical = Path('LocalCache')/'Local'/logical.name
+        with patch.object(Path, 'resolve', return_value=physical) as resolve:
+            lines = self.capture(logical)
+        resolve.assert_called_once_with(strict=True)
+        self.assertEqual(lines[0], f'Backup: {logical}')
+        self.assertIn(str(physical), lines[1])
+        self.assertIn('same Python', lines[2])
+
+    def test_unavailable_physical_path_keeps_cli_path(self):
+        path = Path('backup')
+        for error in (OSError(), RuntimeError()):
+            with self.subTest(error=type(error)), patch.object(Path, 'resolve', side_effect=error):
+                lines = self.capture(path)
+                self.assertEqual(lines[0], f'Backup: {path}')
+                self.assertIn('unavailable', lines[1])
 
 
 class Principal(unittest.TestCase):
@@ -79,8 +112,7 @@ class Recovery(unittest.TestCase):
         healthy = rc.render(b'model_provider="original"\n',self.items)
         self.path.write_bytes(healthy+b'[mcp_servers.antigravity-bridge.tools.send]\napproval_mode="approve"\n')
         scope.enter_context(patch.object(Path,'home',return_value=self.home))
-        env={k:os.environ[k] for k in ('SystemRoot','PATH','PATHEXT')}
-        scope.enter_context(patch.dict(os.environ,dict(env,LOCALAPPDATA=str(self.local)),clear=True))
+        scope.enter_context(patch.dict(os.environ, isolated_env(self.local), clear=True))
         self.identity=scope.enter_context(patch.object(recovery,'principal',return_value='user-a'))
         self.guard=scope.enter_context(patch.object(recovery,'guard',return_value=['stable']))
         self.invoke('remember')
@@ -185,6 +217,24 @@ class Recovery(unittest.TestCase):
                 self.apply()
             self.assertEqual(self.path.read_bytes(),value)
 
+    def test_block_repair_reports_new_and_existing_directory(self):
+        store = self.local/'bridge-kit-recovery-v1'
+        # Only the disposable profile created by setUp is touched here.
+        store.rename(self.local/'saved-baseline')
+        healthy = rc.render(self.before, self.items)
+        self.path.write_bytes(healthy)
+        for _ in range(2):
+            with redirect_stdout(StringIO()) as out:
+                self.invoke('block-repair')
+            self.assertIn(f'Recovery directory: {store}', out.getvalue())
+            self.assertIn('REPAIR_BLOCKED: no services were removed.', out.getvalue())
+            self.assertTrue((store/'uninstalled').is_file())
+            self.assertEqual(self.path.read_bytes(), healthy)
+
+    def test_isolated_env_derives_missing_drive(self):
+        with patch.dict(os.environ, {'SystemRoot': r'X:\Windows', 'PATH': '', 'PATHEXT': ''}, clear=True):
+            self.assertEqual(isolated_env(self.local)['SystemDrive'], 'X:')
+
     def test_uninstalled(self):
         self.invoke('block-repair')
         with self.assertRaisesRegex(ValueError,'REPAIR_BLOCKED'):
@@ -279,6 +329,16 @@ class Recovery(unittest.TestCase):
         with patch.object(recovery,'encrypted_file',side_effect=lambda p:p.is_file()):
             with self.assertRaisesRegex(ValueError,'BASELINE_DIRECTORY_ENCRYPTION_REQUIRED'):
                 self.invoke('refresh')
+
+    def test_isolated_python_keeps_system_drive(self):
+        import subprocess
+        # Store Python may create a literal %SystemDrive% folder in its cwd.
+        with tempfile.TemporaryDirectory() as tmp:
+            child = subprocess.run([sys.executable, '-B', '-c',
+                                    'import os; print(os.getenv("SystemDrive", ""))'],
+                                   cwd=tmp, capture_output=True, text=True, check=True, timeout=20)
+            self.assertFalse((Path(tmp)/'%SystemDrive%').exists())
+            self.assertEqual(child.stdout.strip().lower(), Path(os.environ['SystemRoot']).drive.lower())
 
     def test_private_backup_inherits_owner_only(self):
         import subprocess

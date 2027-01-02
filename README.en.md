@@ -16,6 +16,10 @@ For the default Windows profile, sign into both desktop clients and open the sam
 
 For entirely absent registrations, add `--register` to enable desktop tasks and allow the upstream installer to bootstrap its executor. Only on a first installation with no policy or prior revocations, add `--allow-project` as well to authorize just that project. When the core is missing, both plan and apply stage it temporarily via the pinned npm lock with lifecycle scripts disabled. Select a single worktree root for an initial Git grant. Keep the printed local backup private. Module rollback uses its `modules` subfolder. Registration snapshots and `before.json` require separate manual review to restore only affected settings. Never overwrite later edits. A missing snapshot means the file did not exist before registration. See below for core-only maintenance.
 
+### Find a backup created with Microsoft Store Python
+
+In this source revision, setup and repair commands keep the original `Backup:` line. If Windows redirects local app data, they also print the physical directory for inspection in File Explorer. Keep the first path for undo commands and use the same Python installation. For a core rollback, append `modules` to that first path. Keep both locations private. The original RC4 archive predates these messages.
+
 ## What changes
 
 | Case | Behavior |

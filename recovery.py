@@ -138,6 +138,7 @@ def write_baseline(directory, ops, document):
     target = directory/'registration.json'
     payload = json.dumps(document, ensure_ascii=True, indent=2).encode()
     write_new(target, payload)
+    ops.report_location("Recovery directory", directory)
 
 
 def current_baseline(directory):
@@ -196,6 +197,7 @@ def run(args, files, root, project, ops):
             ops.private_backup(local, name=directory.name)
         if not blocked.exists():
             write_new(blocked,b'Registration recovery disabled by owner.\n')
+        ops.report_location("Recovery directory", directory)
         print('REPAIR_BLOCKED: no services were removed.')
         return
     require(not os.path.lexists(blocked), 'REPAIR_BLOCKED: owner opted out')
@@ -246,6 +248,7 @@ def run(args, files, root, project, ops):
         stable()
         if any(previous.get(k)!=v for k,v in document.items()):
             publish_baseline(anchor,old,document,stable)
+        ops.report_location("Recovery directory", directory)
         print('BASELINE_REFRESHED: desktop configuration unchanged.')
         return
     if not anchor.exists():
@@ -306,7 +309,7 @@ def run(args, files, root, project, ops):
         check_binding()
         require(idle(path.parent.parent,args.confirm_idle) <= seen, 'NEW_DELIVERY')
     backup = ops.private_backup(local)
-    print('Backup:', backup, flush=True)
+    ops.report_location('Backup', backup)
     write_new(backup/'config.before',before)
     write_new(backup/'repair.json',json.dumps(dict(before=sha(before),after=sha(after),
                                                    binding=record['binding'])).encode())

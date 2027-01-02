@@ -7,7 +7,7 @@ import sys
 import uuid
 
 from desktop_check import BROWSER, PREFIX, match, settings
-from setup import verify, project_path, private_backup, read, safe, write_new, require
+from setup import report_location, verify, project_path, private_backup, read, safe, write_new, require
 
 DISABLED = PREFIX + 'DISABLED'
 
@@ -43,7 +43,7 @@ def change(home, local, project, restore=None):
         settings(global_data, data)
         target = (json.dumps(data, ensure_ascii=False, indent=2)+'\n').encode()
     backup = private_backup(local)
-    print('Backup:', backup, flush=True)
+    report_location('Backup', backup)
     write_new(backup/'project.original', current)
     write_new(backup/'project.updated', target)
     tmp = file.with_suffix('.tmp-' + uuid.uuid4().hex)

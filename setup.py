@@ -145,6 +145,19 @@ def owner_only(path):
             free(actual)
 
 
+def report_location(label, path):
+    """Keep the CLI path for undo checks. Show the OS location on redirected Windows profiles."""
+    print(label + ':', path, flush=True)
+    try:
+        physical = path.resolve(strict=True)
+    except (OSError, RuntimeError):
+        print('Physical location unavailable. Verify with the original Python runtime.', flush=True)
+        return
+    if physical != path:
+        print('Physical location (for inspection only):', physical, flush=True)
+        print('For restore/undo use the original path and the same Python runtime.', flush=True)
+
+
 def private_backup(root, *, name=None):
     safe(root, True)
     backup = root / (name or 'bridge-backup-' + uuid.uuid4().hex)
@@ -314,7 +327,7 @@ def main():
         require(preflight(home, project, package(source)/'src') == project_file,
                 'Desktop project changed during planning')
         backup = private_backup(local)
-        print('Backup:', backup, flush=True)
+        report_location('Backup', backup)
         if state == 'unregistered':
             snapshot(files, backup)
         if fresh:

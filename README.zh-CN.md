@@ -79,6 +79,8 @@ python -B ./install.py plan --install $Install
 | sidecar | `.gemini/config/sidecars/codex-bridge/sidecar.json` |
 | policy | `.config/GptClaudeBridge/projects.json` |
 
+Microsoft Store 版 Python 可能重定向备份和恢复记录目录。当前源码会在发生重定向时列出实际位置。撤销时仍使用原始路径，详见[查找备份](docs/recovery.md#microsoft-store-版-python-的路径重定向)。
+
 ## 如何判断更新已生效
 
 默认安装可在 PowerShell 中设置 `$Install = Join-Path $env:LOCALAPPDATA 'codex-mcp-bridge'`，执行 `python -B ./install.py check --install $Install`。

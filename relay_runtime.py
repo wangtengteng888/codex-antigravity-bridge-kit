@@ -99,7 +99,7 @@ def repair(args, files, root, project, ops, before, context, anchor, blocked):
         require(recovery.principal(src,salt)==owner and candidate(local)==(new,digest),'PROFILE_CHANGED')
         require(recovery.idle(path.parent.parent,args.confirm_idle)<=seen,'NEW_DELIVERY')
     backup = ops.private_backup(local)
-    print('Backup:', backup, flush=True)
+    ops.report_location('Backup', backup)
     write_new(backup/'config.before',before)
     write_new(backup/'runtime.json',json.dumps(dict(before=sha(before),after=sha(after),owner=owner,salt=salt)).encode())
     replace_config(path,before,after,stable)

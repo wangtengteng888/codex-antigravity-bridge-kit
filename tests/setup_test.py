@@ -8,6 +8,8 @@ import sys
 import tempfile
 from unittest.mock import patch
 
+from windows_env import isolated_env
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import setup
 
@@ -93,8 +95,7 @@ def exercise(base):
     # Existing revoke + no core must fail before deployment, backup or registration.
     local = base / 'new local'
     local.mkdir()
-    env = {'LOCALAPPDATA': str(local), 'SystemRoot': os.environ['SystemRoot'], 'PATH': os.environ['PATH'],
-           'PATHEXT': os.environ['PATHEXT']}
+    env = isolated_env(local)
     clean = base / 'clean'
     revoked = setup.config_files(clean)['policy']
     revoked.parent.mkdir(parents=True)

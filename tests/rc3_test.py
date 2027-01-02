@@ -11,6 +11,8 @@ import unittest
 import uuid
 from unittest.mock import patch
 
+from windows_env import isolated_env
+
 import desktop_test as fixtures
 from desktop_test import save
 import desktop_check as dc
@@ -140,8 +142,7 @@ class WindowsProfile(unittest.TestCase):
     def test_plan_reaches_desktop_before_registration(self):
         local=self.home/'local'
         local.mkdir()
-        env=dict(LOCALAPPDATA=str(local),SystemRoot=os.environ['SystemRoot'],
-                 PATH=os.environ['PATH'],PATHEXT=os.environ['PATHEXT'])
+        env = isolated_env(local)
         stage=self.home/'stage'
         stage.mkdir()
         with patch.object(Path,'home',return_value=self.home), patch.dict(os.environ,env,clear=True), \
