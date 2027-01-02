@@ -1,10 +1,10 @@
 # Codex ↔ Antigravity Bridge Kit
 
-> **RC4** checks desktop project bindings after a rename and includes [Codex registration and relay recovery](docs/recovery.md) and [Windows preflight and receipt checks](LOCAL.md).
+> **RC5** reports redirected backup paths and prevents stray Windows cache files during isolated tests. It includes [Codex registration and relay recovery](docs/recovery.md) and [Windows preflight and receipt checks](LOCAL.md).
 
-[简体中文](README.md) · [Download the release candidate](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.4) · [Upstream](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
+[简体中文](README.md) · [Download the release candidate](https://github.com/wangtengteng888/codex-antigravity-bridge-kit/releases/tag/v8.0.0-rc.5) · [Upstream](https://github.com/buidangminh23/codex-mcp-bridge/tree/908740a05ba5bd68eb60591811836989a3cfbd95)
 
-**Windows · v8.0.0-rc.4 · MIT**
+**Windows · v8.0.0-rc.5 · MIT**
 
 This independent maintenance kit updates an existing **@minhspark/codex-mcp-bridge 3.2.5** installation for bidirectional communication between Codex Desktop and Antigravity Desktop. It ships replacement modules, an installer with rollback, a runtime checker and reproducible regression tests. It is unaffiliated with OpenAI, Google and the upstream project.
 
@@ -18,7 +18,7 @@ For entirely absent registrations, add `--register` to enable desktop tasks and 
 
 ### Find a backup created with Microsoft Store Python
 
-In this source revision, setup and repair commands keep the original `Backup:` line. If Windows redirects local app data, they also print the physical directory for inspection in File Explorer. Keep the first path for undo commands and use the same Python installation. For a core rollback, append `modules` to that first path. Keep both locations private. The original RC4 archive predates these messages.
+RC5 uses the same default core as RC4. Keep the extracted RC5 tools and skip writes when the registered installation reports `changed=[]`. Setup and repair commands keep the original `Backup:` line. If Windows redirects local app data, they also print the physical directory for inspection in File Explorer. Keep the first path for undo commands and use the same Python installation. For a core rollback, append `modules` to that first path. Keep both locations private. The original RC4 archive predates these messages.
 
 ## What changes
 
@@ -109,9 +109,9 @@ With Python 3.12, Node.js 24, npm and recent Git on PATH, run this from the repo
 python -B ./tests/run.py
 ```
 
-This downloads pinned upstream dependencies into a temporary directory using `npm ci --ignore-scripts`. It constructs and digest-checks the historical test fixture locally. It needs no desktop login, personal backup or V7 download. The release run passed 77 Node tests, 55 Python checks, seven installer scenarios and isolated setup checks. Simulated transport tests do not establish live delivery.
+This downloads pinned upstream dependencies into a temporary directory using `npm ci --ignore-scripts`. It constructs and digest-checks the historical test fixture locally. It needs no desktop login, personal backup or V7 download. The release run passed 77 Node tests, 61 Python checks, seven installer scenarios and isolated setup checks. Simulated transport tests do not establish live delivery.
 
-RC4 passed all four live desktop checks in one authorized project on an upgraded Windows PC. Validation on another PC is pending. The kit checks the current SQLite project registry first. It uses the legacy JSON file only if the database is absent. The second PC used RC2 for first installation. RC3 covered three existing project registrations and live desktop communication in one project. Fresh RC3 registration writes remain simulated.
+An RC4 upgrade on a second Windows PC passed static checks for six authorized projects and all four live desktop checks in one of them. These results describe RC4. Run the RC5 acceptance steps on the target PC. The kit checks the current SQLite project registry first. It uses the legacy JSON file only if the database is absent. The second PC used RC2 for first installation. RC3 covered three existing project registrations and live desktop communication in one project. Fresh RC3 registration writes remain simulated.
 
 ## License and reporting issues
 

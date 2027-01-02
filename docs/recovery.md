@@ -1,6 +1,6 @@
 # 恢复 Codex 的两项桌面桥接注册
 
-本指南适用于含 `recovery.py` 和 `repair_codex.py` 的 Windows RC4 候选包。已发布的 RC3 不含这两个文件。请在校验过文件清单的解压目录中打开 PowerShell。命令可独立运行，即使 Codex 已经找不到互调 MCP，也能检查磁盘登记。工具不会监控后台或定时写配置。
+本指南适用于含 `recovery.py` 和 `repair_codex.py` 的 Windows RC5 候选包。已发布的 RC3 不含这两个文件。请在校验过文件清单的解压目录中打开 PowerShell。命令可独立运行，即使 Codex 已经找不到互调 MCP，也能检查磁盘登记。工具不会监控后台或定时写配置。
 
 ## 在切换前登记一次
 
@@ -19,9 +19,9 @@ python -B ./setup.py remember --project "$Project"
 
 ### Microsoft Store 版 Python 的路径重定向
 
-Windows 有时会把本地应用数据重定向到 Python 的应用目录。当前源码保留 `Backup:` 或 `Recovery directory:` 后的原始路径。重定向时还会显示 `Physical location (for inspection only)`，可在资源管理器中打开这个实际目录检查文件。
+Windows 有时会把本地应用数据重定向到 Python 的应用目录。RC5 保留 `Backup:` 或 `Recovery directory:` 后的原始路径。重定向时还会显示 `Physical location (for inspection only)`，可在资源管理器中打开这个实际目录检查文件。
 
-执行撤销时使用原来的 Python 安装，将第一行的备份路径传给 `--backup`。回退核心模块时，在原始备份路径后追加 `modules`。实际目录解析失败时，先用同一个 Python 核实文件位置。不要分享这些路径或目录内容。已发布的 RC4 原始 ZIP 尚未包含这项提示。
+执行撤销时使用原来的 Python 安装，将 `Backup:` 行的原始路径传给 `--backup`。回退核心模块时，在原始备份路径后追加 `modules`。实际目录解析失败时，先用同一个 Python 核实文件位置。不要分享这些路径或目录内容。已发布的 RC4 原始 ZIP 尚未包含这项提示。
 
 ### 加密目录中的恢复记录
 
@@ -75,7 +75,7 @@ python -B ./setup.py undo-repair --backup "$Backup" --project "$Project"
 
 ## 桌面升级后 Relay 无法启动
 
-RC4 需要同时包含 `relay_runtime.py` 和新版核心。先在已授权的当前目录运行常规 `plan`、`apply` 更新核心，再执行 `diagnose`。出现 `RELAY_RUNTIME_MISSING` 时，在 Codex 桌面环境执行以下检查。
+RC5 需要同时包含 `relay_runtime.py` 和新版核心。先在已授权的当前目录运行常规 `plan`、`apply` 更新核心，再执行 `diagnose`。出现 `RELAY_RUNTIME_MISSING` 时，在 Codex 桌面环境执行以下检查。
 
 ```powershell
 python -B ./setup.py plan --repair-runtime --project "$Project"
