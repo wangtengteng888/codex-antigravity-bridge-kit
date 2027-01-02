@@ -17,6 +17,12 @@ python -B ./setup.py remember --project "$Project"
 
 客户端升级导致路径或文件摘要变化时，先核对原账号、两个服务的命令和实际可用性。在两个入口仍健康时，显式执行 `python -B ./setup.py refresh --project "$Project"` 更新本机记录，保留上次记录。账号不匹配时拒绝刷新。
 
+### Microsoft Store 版 Python 的路径重定向
+
+Windows 有时会把本地应用数据重定向到 Python 的应用目录。当前源码保留 `Backup:` 或 `Recovery directory:` 后的原始路径。重定向时还会显示 `Physical location (for inspection only)`，可在资源管理器中打开这个实际目录检查文件。
+
+执行撤销时使用原来的 Python 安装，将第一行的备份路径传给 `--backup`。回退核心模块时，在原始备份路径后追加 `modules`。实际目录解析失败时，先用同一个 Python 核实文件位置。不要分享这些路径或目录内容。已发布的 RC4 原始 ZIP 尚未包含这项提示。
+
 ### 加密目录中的恢复记录
 
 部分 Windows 加密目录拒绝同目录改名，可能报 `WinError 17`。在这些目录中，`refresh` 保留 `registration.json`，按顺序独占创建 `registration-00000001.json` 等新记录。内容未变时不增加文件。每次读取都会检查编号、前一份文件的摘要和本份记录的校验值。中间缺号、内容不完整或校验失败时停止恢复，请保留整个目录排查。旧版工具只能读取第一份记录，请使用更新后的完整包。
